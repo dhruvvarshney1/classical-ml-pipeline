@@ -11,3 +11,6 @@ timestamp,algo,method,cv_folds,best_cv_rmse,best_params,grid_size,n_iter
 2026-05-25 11:48:49,linear,grid,5,,{},0,all
 2026-05-25 11:48:56,ridge,grid,5,73.37901,{'alpha': 100.0},9,all
 2026-05-25 11:48:56,lasso,grid,5,73.355051,"{'alpha': 0.5, 'max_iter': 1000}",27,all
+2026-05-25 17:16:04,linear,grid,5,,{},0,all
+2026-05-25 17:16:11,ridge,grid,5,73.37901,{'alpha': 100.0},9,all
+2026-05-25 17:16:11,lasso,grid,5,73.355051,"{'alpha': 0.5, 'max_iter': 1000}",27,all
