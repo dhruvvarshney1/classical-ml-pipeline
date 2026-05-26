@@ -1,98 +1,80 @@
+from __future__ import annotations
+
 import numpy as np
-from sklearn.linear_model import LinearRegression, Ridge, Lasso
+from sklearn.base import clone
+from sklearn.utils.validation import check_is_fitted
 
-MODEL_LIST = {
-    'linear': LinearRegression,
-    'ridge': Ridge,
-    'lasso': Lasso,
-}
-class RegressionModel:
+from config import CFG, REGRESSION_MODELS
+from logger import get_logger
 
-    def __init__(self, algo='linear', **kwargs):
-        self.algo = algo
-        self.kwargs = kwargs
-        self.is_fitted_ = False
-        self.model = self._init_model()
+logger = get_logger(__name__)
 
-    def _init_model(self):
-        if self.algo not in MODEL_LIST:
-            valid_models = list(MODEL_LIST.keys())
-            raise ValueError(
-                f"Algorithm '{self.algo}' is not recognized. "
-                f"Available models: {valid_models}"
-            )
-        
-        return MODEL_LIST[self.algo](**self.kwargs)
-    
+
+class Model:
+    def __init__(self, name: str, algo_key: str, initial_params: dict = None):
+        self.name = name
+        self.algo_key = algo_key
+        params = initial_params or {}
+        # Initializes pure scikit-learn model class directly from registry
+        self.estimator = REGRESSION_MODELS[algo_key](**params)
+
     def fit(self, X, y):
-        self.model.fit(X, y)
-        self.is_fitted_ = True
-
-        if hasattr(X, 'shape'):
-            self._n_features_in_ = X.shape[1]
-
+        # Automatically transform target if log1p config toggle is set
+        if CFG.data.target_transform == "log1p":
+            y = np.log1p(y)
+        self.estimator.fit(X, y)
         return self
-    
-    def _check_fitted(self):
-        if not self.is_fitted_:
-            raise ValueError(
-                "Model must be fitted before making predictions. Fit the model first."
-            )
-            
+
     def predict(self, X):
-        self._check_fitted()
-        return self.model.predict(X)
+        predictions = self.estimator.predict(X)
+        # Safely convert target predictions back to normal AQI scales
+        if CFG.data.target_transform == "log1p":
+            predictions = np.expm1(predictions)
+        return predictions
 
-    def get_params(self):
-        return self.model.get_params()
+    # =========================================================================
+    # PARAMETER MANAGEMENT
+    # =========================================================================
 
-    def set_params(self, **params):
-        self.model.set_params(**params)
+    def get_params(self) -> dict:
+        """Return current hyperparameter dict."""
+        return self.estimator.get_params()
+
+    def set_params(self, **params) -> "Model":
+        """Update hyperparameters and return self."""
+        self.estimator.set_params(**params)
         return self
 
-    def __repr__(self):
-        return (
-            f"RegressionModel("
-            f"algo='{self.algo}', "
-            f"kwargs={self.kwargs})"
-        )
+    def clone(self):
+        """Return an unfitted clone of the underlying estimator."""
+        return clone(self.estimator)
+
+    # =========================================================================
+    # INTROSPECTION
+    # =========================================================================
+
+    @property
+    def is_fitted_(self) -> bool:
+        """Explicit flag to check if the model has been fitted."""
+        try:
+            check_is_fitted(self.estimator)
+            return True
+        except:
+            return False
 
     @property
     def coef_(self):
-        self._check_fitted()
+        """Coefficient vector (linear models only)."""
+        if hasattr(self.estimator, "coef_"):
+            return self.estimator.coef_
+        raise AttributeError(f"'{self.algo_key}' does not expose coef_.")
 
-        if hasattr(self.model, "coef_"):
-            return self.model.coef_
-
-        raise AttributeError(
-            f"The '{self.algo}' model does not have a 'coef_' attribute."
-        )
-    
-    @property
-    def intercept_(self):
-        self._check_fitted()
-
-        if hasattr(self.model, "intercept_"):
-            return self.model.intercept_
-
-        raise AttributeError(
-            f"The '{self.algo}' model does not have an 'intercept_' attribute."
-        )
-        
     @property
     def feature_importances_(self):
-        """Used for tree-based models."""
+        """Feature importances (tree-based models only)."""
+        if hasattr(self.estimator, "feature_importances_"):
+            return self.estimator.feature_importances_
+        raise AttributeError(f"'{self.algo_key}' does not expose feature_importances_.")
 
-        self._check_fitted()
-
-        if hasattr(self.model, "feature_importances_"):
-            return self.model.feature_importances_
-
-        raise AttributeError(
-            f"The '{self.algo}' model does not have a "
-            f"'feature_importances_' attribute."
-        )
-    
-
-class ClassificationModel:
-    pass
+    def __repr__(self) -> str:
+        return f"Model(name={self.name!r}, algo={self.algo_key!r}, fitted={self.is_fitted_})"

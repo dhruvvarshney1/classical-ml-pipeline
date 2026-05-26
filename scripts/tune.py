@@ -1,284 +1,223 @@
-"""
-tune.py - Hyperparameter Tuning Module
-=======================================
-Plugs into the Polestar Analytics AQI pipeline (scripts/ directory).
-
-Supports:
-  - GridSearchCV   : exhaustive grid search
-  - RandomizedSearchCV : random sampling (faster for large grids)
-  - Bayesian optimisation via scikit-optimize (optional, falls back gracefully)
-
-Usage (standalone):
-    from scripts.tune import HyperparameterTuner
-    tuner = HyperparameterTuner(algo='ridge')
-    best_params, best_score = tuner.tune(X_train, y_train)
-    tuner.print_results()
-    tuner.save_results()          # → logs/tuning_results.csv
-
-Usage (inside AQIPipeline):
-    pipeline.tune_models()        # see main.py integration notes at bottom
-"""
-
 from __future__ import annotations
 
-import os
 import warnings
-import logging
 from datetime import datetime
+from pathlib import Path
 from typing import Any
 
 import numpy as np
 import pandas as pd
-from sklearn.linear_model import LinearRegression, Ridge, Lasso
-from sklearn.model_selection import GridSearchCV, RandomizedSearchCV, KFold
+
+from sklearn.model_selection import (
+    GridSearchCV,
+    RandomizedSearchCV,
+    KFold,
+    TimeSeriesSplit,
+)
 from sklearn.metrics import make_scorer, mean_squared_error
 
+from config import CFG, DEFAULT_PARAM_GRIDS, REGRESSION_MODELS, RANDOM_STATE
+from logger import get_logger
+
 warnings.filterwarnings("ignore")
-logging.basicConfig(level=logging.INFO, format="%(levelname)s | %(message)s")
-logger = logging.getLogger(__name__)
+
+logger = get_logger(__name__)
+
+DEFAULT_CV_FOLDS: int = CFG.tuning.cv_folds
+MODEL_REGISTRY:   dict[str, type] = REGRESSION_MODELS
+
+def _neg_rmse(y_true, y_pred) -> float:
+    """Return negative RMSE (higher = better, consistent with sklearn convention)."""
+    return -float(np.sqrt(mean_squared_error(y_true, y_pred)))
 
 
-# ---------------------------------------------------------------------------
-# Default parameter grids — one entry per MODEL_LIST key from model.py
-# ---------------------------------------------------------------------------
-DEFAULT_PARAM_GRIDS: dict[str, dict[str, list]] = {
-    "linear": {},          # No tunable hyperparameters
-    "ridge": {
-        "alpha": [0.001, 0.01, 0.1, 0.5, 1.0, 5.0, 10.0, 50.0, 100.0],
-    },
-    "lasso": {
-        "alpha": [0.0001, 0.001, 0.01, 0.05, 0.1, 0.5, 1.0, 5.0, 10.0],
-        "max_iter": [1000, 5000, 10000],
-    },
-}
-
-# Scoring metric used for CV (negative RMSE → higher is better for sklearn)
-RMSE_SCORER = make_scorer(
-    lambda y_true, y_pred: -np.sqrt(mean_squared_error(y_true, y_pred)),
-    greater_is_better=True,
-)
-
-# Registry mirrors model.py MODEL_LIST so both stay in sync
-MODEL_REGISTRY: dict[str, type] = {
-    "linear": LinearRegression,
-    "ridge": Ridge,
-    "lasso": Lasso,
-}
+RMSE_SCORER = make_scorer(_neg_rmse, greater_is_better=True)
 
 
-# ---------------------------------------------------------------------------
-# HyperparameterTuner
-# ---------------------------------------------------------------------------
+# =============================================================================
+# HYPERPARAMETER TUNER
+# =============================================================================
+
 class HyperparameterTuner:
     """
-    Wraps GridSearchCV / RandomizedSearchCV to integrate cleanly with the
-    existing AQI pipeline.
-
-    Parameters
-    ----------
-    algo : str
-        One of {'linear', 'ridge', 'lasso'} — matches MODEL_LIST in model.py.
-    method : str
-        'grid'       → GridSearchCV (exhaustive)
-        'random'     → RandomizedSearchCV (fast sampling)
-        'bayesian'   → BayesSearchCV via scikit-optimize (falls back to 'grid'
-                        when scikit-optimize is not installed)
-    cv : int
-        Number of cross-validation folds (default 5).
-    scoring : str or callable
-        Sklearn scoring string or custom scorer (default: neg_root_mean_squared_error).
-    n_iter : int
-        Iterations for 'random'/'bayesian' search (ignored for 'grid').
-    random_state : int
-        Reproducibility seed.
-    param_grid : dict | None
-        Override the default grid for `algo`.  Pass {} to skip tuning.
-    n_jobs : int
-        Parallel jobs (-1 = all cores).
-    verbose : int
-        Sklearn CV verbosity level.
-    log_dir : str
-        Directory for saving tuning logs.
+    Generic hyperparameter search wrapper.
+    Supports GridSearchCV, RandomizedSearchCV, and optionally BayesSearchCV
+    (requires scikit-optimize).
     """
 
     def __init__(
         self,
-        algo: str = "ridge",
-        method: str = "grid",
-        cv: int = 5,
+        algo: str | None = None,
+        method: str | None = None,
+        cv: int | None = None,
         scoring: Any = RMSE_SCORER,
-        n_iter: int = 20,
-        random_state: int = 42,
+        n_iter: int | None = None,
+        random_state: int | None = None,
         param_grid: dict | None = None,
-        n_jobs: int = -1,
-        verbose: int = 0,
-        log_dir: str = "logs",
+        n_jobs: int | None = None,
+        verbose: int | None = None,
+        log_dir: str | Path | None = None,
+        time_series: bool | None = None,
     ) -> None:
-        if algo not in MODEL_REGISTRY:
+        cfg = CFG.tuning
+
+        self.algo         = algo         or CFG.model.algo_key
+        self.method       = method       or cfg.method
+        self.cv           = cv           if cv is not None else cfg.cv_folds
+        self.scoring      = scoring
+        self.n_iter       = n_iter       if n_iter is not None else cfg.n_iter
+        self.random_state = random_state if random_state is not None else cfg.random_state
+        self.n_jobs       = n_jobs       if n_jobs is not None else cfg.n_jobs
+        self.verbose      = verbose      if verbose is not None else cfg.verbose
+        self.log_dir      = Path(log_dir) if log_dir else CFG.artifacts.tuning_log_path.parent
+        self.time_series  = time_series  if time_series is not None else cfg.time_series
+
+        if self.algo not in MODEL_REGISTRY:
             raise ValueError(
-                f"Unknown algo '{algo}'. Choose from: {list(MODEL_REGISTRY)}"
+                f"Unknown algo '{self.algo}'.  "
+                f"Available: {list(MODEL_REGISTRY.keys())}"
             )
 
-        self.algo = algo
-        self.method = method
-        self.cv = cv
-        self.scoring = scoring
-        self.n_iter = n_iter
-        self.random_state = random_state
-        self.n_jobs = n_jobs
-        self.verbose = verbose
-        self.log_dir = log_dir
-
-        # Use caller-supplied grid or fall back to built-in defaults
-        self.param_grid: dict = (
-            param_grid if param_grid is not None else DEFAULT_PARAM_GRIDS.get(algo, {})
+        self.param_grid = (
+            param_grid
+            if param_grid is not None
+            else DEFAULT_PARAM_GRIDS.get(self.algo, {})
         )
 
-        # Results populated after .tune()
         self.best_params_: dict = {}
-        self.best_score_: float = float("-inf")
-        self.cv_results_: pd.DataFrame | None = None
-        self.search_: GridSearchCV | RandomizedSearchCV | None = None
+        self.best_score_:  float = float("nan")
+        self.cv_results_:  pd.DataFrame | None = None
+        self.search_:      Any = None
+        self._tuned:       bool = False 
 
-    # ------------------------------------------------------------------
-    # Public API
-    # ------------------------------------------------------------------
+    # =========================================================================
+    # PUBLIC API
+    # =========================================================================
 
-    def tune(
-        self, X_train: np.ndarray, y_train: np.ndarray
-    ) -> tuple[dict, float]:
+    def tune(self, X_train, y_train) -> tuple[dict, float]:
         """
-        Run hyperparameter search on the supplied training data.
-
-        Returns
-        -------
-        best_params : dict
-            Best hyperparameter combination found.
-        best_score : float
-            Best mean CV score (higher is better — positive RMSE for display).
+        Run hyperparameter search on training data.
         """
-        estimator = MODEL_REGISTRY[self.algo]()
-        cv_splitter = KFold(n_splits=self.cv, shuffle=True, random_state=self.random_state)
+        if len(X_train) == 0:
+            raise ValueError("Empty training data.")
 
-        # Skip tuning when no grid provided (e.g. LinearRegression)
+        # Handle target log transformation on validation folds natively
+        if CFG.data.target_transform == "log1p":
+            logger.info("[%s] Target transform 'log1p' detected. Transforming y_train for tuning.", self.algo)
+            y_train = np.log1p(y_train)
+
+        estimator   = MODEL_REGISTRY[self.algo]()
+        cv_splitter = (
+            TimeSeriesSplit(n_splits=self.cv)
+            if self.time_series
+            else KFold(n_splits=self.cv, shuffle=True, random_state=self.random_state)
+        )
+
         if not self.param_grid:
-            logger.info(
-                "[%s] No hyperparameter grid defined — fitting with defaults.", self.algo
-            )
+            logger.info("[%s] No parameter grid. Fitting default estimator.", self.algo)
             estimator.fit(X_train, y_train)
-            self.best_params_ = {}
-            self.best_score_ = float("nan")
+            self.search_ = estimator
+            self._tuned  = True
             return self.best_params_, self.best_score_
 
         logger.info(
-            "[%s] Starting %s search  |  cv=%d  |  grid size=%d",
-            self.algo,
-            self.method,
-            self.cv,
-            self._grid_size(),
+            "[%s] Starting %s search | CV=%d | Grid size=%d",
+            self.algo, self.method, self.cv, self._grid_size(),
         )
 
         search = self._build_search(estimator, cv_splitter)
         search.fit(X_train, y_train)
 
-        self.search_ = search
-        self.best_params_ = search.best_params_
-        # Convert negative-RMSE back to positive RMSE for readability
-        self.best_score_ = abs(search.best_score_)
-        self.cv_results_ = pd.DataFrame(search.cv_results_)
+        self.search_       = search
+        self.best_params_  = search.best_params_
+        # CV scores are returned as negative value by Scorer rules -> negate to evaluate as positive
+        self.best_score_   = -search.best_score_
+        self.cv_results_   = pd.DataFrame(search.cv_results_)
+        self._tuned        = True
 
-        logger.info(
-            "[%s] Best params : %s", self.algo, self.best_params_
-        )
-        logger.info(
-            "[%s] Best CV RMSE: %.4f", self.algo, self.best_score_
-        )
+        logger.info("[%s] Best Params : %s", self.algo, self.best_params_)
+        logger.info("[%s] Best CV RMSE: %.4f", self.algo, self.best_score_)
 
         return self.best_params_, self.best_score_
 
     def get_best_estimator(self):
-        """Return a freshly instantiated estimator initialised with best_params_."""
-        if not self.best_params_ and self.algo != "linear":
+        """
+        Return an unfitted estimator initialised with the best hyperparameters.
+        """
+        if not self._tuned:
             raise RuntimeError("Call .tune() before .get_best_estimator().")
         return MODEL_REGISTRY[self.algo](**self.best_params_)
 
     def print_results(self, top_n: int = 10) -> None:
-        """Pretty-print the top N CV results sorted by mean test score."""
+        """Print a formatted table of the top CV results."""
         if self.cv_results_ is None:
-            logger.warning("No CV results available. Run .tune() first.")
+            logger.warning("No CV results available.")
             return
 
-        cols = [c for c in self.cv_results_.columns if c.startswith("param_")] + [
-            "mean_test_score",
-            "std_test_score",
-            "rank_test_score",
-        ]
+        param_cols = [c for c in self.cv_results_.columns if c.startswith("param_")]
         display = (
-            self.cv_results_[cols]
+            self.cv_results_[param_cols + ["mean_test_score", "std_test_score", "rank_test_score"]]
             .copy()
             .sort_values("rank_test_score")
             .head(top_n)
             .reset_index(drop=True)
         )
-        # Convert negative scorer back to positive RMSE for display
-        display["mean_test_score"] = display["mean_test_score"].abs()
+        display["mean_test_score"] = -display["mean_test_score"]
         display.rename(
-            columns={"mean_test_score": "CV_RMSE", "std_test_score": "CV_std"},
+            columns={"mean_test_score": "CV_RMSE", "std_test_score": "CV_STD"},
             inplace=True,
         )
 
         sep = "-" * 60
         print(f"\n{sep}")
-        print(f"  Tuning Results — {self.algo.upper()}  (top {top_n})")
+        print(f"Tuning Results — {self.algo.upper()}")
         print(sep)
         print(display.to_string(index=False))
-        print(f"\n  ✓ Best params : {self.best_params_}")
-        print(f"  ✓ Best CV RMSE: {self.best_score_:.4f}")
+        print(f"\nBest Params : {self.best_params_}")
+        print(f"Best CV RMSE: {self.best_score_:.4f}")
         print(sep)
 
-    def save_results(self, filename: str | None = None) -> str:
-        """
-        Append tuning results to a CSV log (mirrors ModelTracker's log pattern).
+    def save_results(self, filename: str | Path | None = None) -> str:
+        """Append this run's result to the tuning CSV log."""
+        path = Path(filename) if filename else (self.log_dir / "tuning_results.csv")
+        path.parent.mkdir(parents=True, exist_ok=True)
 
-        Returns
-        -------
-        str
-            Path to the written CSV file.
-        """
-        os.makedirs(self.log_dir, exist_ok=True)
-        filename = filename or os.path.join(self.log_dir, "tuning_results.csv")
+        best_score_val = (
+            round(self.best_score_, 6)
+            if self.best_score_ == self.best_score_ 
+            else None
+        )
 
         row = {
-            "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-            "algo": self.algo,
-            "method": self.method,
-            "cv_folds": self.cv,
-            "best_cv_rmse": round(self.best_score_, 6) if self.best_score_ == self.best_score_ else None,
-            "best_params": str(self.best_params_),
-            "grid_size": self._grid_size(),
-            "n_iter": self.n_iter if self.method != "grid" else "all",
+            "timestamp":    datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "algo":         self.algo,
+            "method":       self.method,
+            "cv_folds":     self.cv,
+            "best_cv_rmse": best_score_val,
+            "best_params":  str(self.best_params_),
+            "grid_size":    self._grid_size(),
+            "n_iter":       self.n_iter if self.method != "grid" else "all",
         }
 
         df_row = pd.DataFrame([row])
-        if os.path.exists(filename):
-            df_row.to_csv(filename, mode="a", header=False, index=False)
+
+        if path.exists():
+            df_existing = pd.read_csv(path)
+            df_combined = pd.concat([df_existing, df_row], ignore_index=True)
         else:
-            df_row.to_csv(filename, index=False)
+            df_combined = df_row
 
-        logger.info("Tuning results saved → %s", filename)
-        return filename
+        df_combined.to_csv(path, index=False)
+        logger.info("Tuning results saved -> %s", path)
+        return str(path)
 
-    # ------------------------------------------------------------------
-    # Private helpers
-    # ------------------------------------------------------------------
+    # =========================================================================
+    # PRIVATE — SEARCH BUILDERS
+    # =========================================================================
 
-    def _build_search(
-        self, estimator, cv_splitter
-    ) -> GridSearchCV | RandomizedSearchCV:
-        """Instantiate the correct search object based on self.method."""
-        common_kwargs = dict(
+    def _build_search(self, estimator, cv_splitter):
+        common = dict(
             estimator=estimator,
-            param_grid=self.param_grid,
             scoring=self.scoring,
             cv=cv_splitter,
             n_jobs=self.n_jobs,
@@ -287,46 +226,38 @@ class HyperparameterTuner:
         )
 
         if self.method == "grid":
-            return GridSearchCV(**common_kwargs)
+            return GridSearchCV(param_grid=self.param_grid, **common)
 
         if self.method == "random":
-            # RandomizedSearchCV uses param_distributions, not param_grid
             return RandomizedSearchCV(
-                estimator=estimator,
                 param_distributions=self.param_grid,
                 n_iter=self.n_iter,
-                scoring=self.scoring,
-                cv=cv_splitter,
-                n_jobs=self.n_jobs,
-                verbose=self.verbose,
                 random_state=self.random_state,
-                return_train_score=False,
+                **common,
             )
 
         if self.method == "bayesian":
             return self._build_bayesian_search(estimator, cv_splitter)
 
-        raise ValueError(
-            f"Unknown method '{self.method}'. Choose from: 'grid', 'random', 'bayesian'."
-        )
+        raise ValueError(f"Unknown tuning method '{self.method}'.")
 
     def _build_bayesian_search(self, estimator, cv_splitter):
-        """Attempt BayesSearchCV; falls back to GridSearchCV if skopt missing."""
         try:
-            from skopt import BayesSearchCV  # type: ignore
-            from skopt.space import Real, Integer  # type: ignore  # noqa: F401
+            from skopt import BayesSearchCV
+            from skopt.space import Real, Integer, Categorical
 
-            # Convert list-based grid to skopt search spaces
-            search_spaces = {}
+            search_spaces: dict = {}
             for param, values in self.param_grid.items():
                 if all(isinstance(v, (int, np.integer)) for v in values):
                     search_spaces[param] = Integer(min(values), max(values))
-                else:
+                elif all(isinstance(v, (float, int, np.floating)) for v in values):
                     search_spaces[param] = Real(
                         float(min(values)), float(max(values)), prior="log-uniform"
                     )
+                else:
+                    search_spaces[param] = Categorical(values)
 
-            logger.info("[%s] Using BayesSearchCV (scikit-optimize).", self.algo)
+            logger.info("[%s] Using BayesSearchCV.", self.algo)
             return BayesSearchCV(
                 estimator=estimator,
                 search_spaces=search_spaces,
@@ -339,10 +270,7 @@ class HyperparameterTuner:
             )
 
         except ImportError:
-            logger.warning(
-                "scikit-optimize not installed. Falling back to GridSearchCV. "
-                "Install with: pip install scikit-optimize"
-            )
+            logger.warning("scikit-optimize not installed. Falling back to GridSearchCV.")
             return GridSearchCV(
                 estimator=estimator,
                 param_grid=self.param_grid,
@@ -354,7 +282,6 @@ class HyperparameterTuner:
             )
 
     def _grid_size(self) -> int:
-        """Total number of combinations in param_grid."""
         if not self.param_grid:
             return 0
         size = 1
@@ -363,108 +290,65 @@ class HyperparameterTuner:
         return size
 
 
-# ---------------------------------------------------------------------------
-# Convenience function — tune all models in MODEL_REGISTRY at once
-# ---------------------------------------------------------------------------
+# =============================================================================
+# TUNE ALL MODELS
+# =============================================================================
+
 def tune_all_models(
-    X_train: np.ndarray,
-    y_train: np.ndarray,
-    method: str = "grid",
-    cv: int = 5,
-    n_iter: int = 20,
-    custom_grids: dict[str, dict] | None = None,
+    X_train,
+    y_train,
+    method: str | None = None,
+    cv: int | None = None,
+    n_iter: int | None = None,
+    custom_grids: dict | None = None,
     save: bool = True,
-    log_dir: str = "logs",
+    time_series: bool = False,
 ) -> dict[str, dict]:
     """
-    Tune every model in MODEL_REGISTRY and return a summary dict.
-
-    Parameters
-    ----------
-    X_train, y_train : array-like
-        Training features and target.
-    method : str
-        'grid', 'random', or 'bayesian'.
-    cv : int
-        Cross-validation folds.
-    n_iter : int
-        Iterations for random/bayesian search.
-    custom_grids : dict | None
-        Override per-algo grids, e.g. {'ridge': {'alpha': [0.1, 1.0]}}.
-    save : bool
-        If True, append results to logs/tuning_results.csv.
-    log_dir : str
-        Directory for tuning log CSV.
-
-    Returns
-    -------
-    dict
-        {algo: {'best_params': {...}, 'best_cv_rmse': float}}
+    Run hyperparameter search for every model in MODEL_REGISTRY.
     """
+    cfg         = CFG.tuning
+    method      = method or cfg.method
+    cv          = cv     if cv is not None else cfg.cv_folds
+    n_iter      = n_iter if n_iter is not None else cfg.n_iter
     custom_grids = custom_grids or {}
+
     summary: dict[str, dict] = {}
 
     for algo in MODEL_REGISTRY:
-        grid = custom_grids.get(algo, None)
+        grid = custom_grids.get(algo)
+
         tuner = HyperparameterTuner(
             algo=algo,
             method=method,
             cv=cv,
             n_iter=n_iter,
             param_grid=grid,
-            log_dir=log_dir,
+            time_series=time_series,
         )
+
         best_params, best_score = tuner.tune(X_train, y_train)
         tuner.print_results()
+
         if save:
             tuner.save_results()
 
         summary[algo] = {
-            "best_params": best_params,
-            "best_cv_rmse": round(best_score, 4) if best_score == best_score else None,
-            "tuner": tuner,
+            "best_params":    best_params,
+            "best_cv_rmse":   round(best_score, 4) if best_score == best_score else None,
         }
 
-    # Print comparison table
     _print_summary_table(summary)
     return summary
 
 
 def _print_summary_table(summary: dict) -> None:
-    rows = []
-    for algo, info in summary.items():
-        rows.append(
-            {
-                "Model": algo,
-                "Best CV RMSE": info["best_cv_rmse"],
-                "Best Params": str(info["best_params"]),
-            }
-        )
+    rows = [
+        {"Model": algo, "Best CV RMSE": info["best_cv_rmse"], "Best Params": str(info["best_params"])}
+        for algo, info in summary.items()
+    ]
     df = pd.DataFrame(rows).sort_values("Best CV RMSE")
     sep = "=" * 70
-    print(f"\n{sep}")
-    print("  Tuning Summary — All Models")
-    print(sep)
+    print(f"\n{sep}\nTuning Summary\n{sep}")
     print(df.to_string(index=False))
     print(sep)
-
-
-# ---------------------------------------------------------------------------
-# Script entry-point — quick smoke-test with synthetic data
-# ---------------------------------------------------------------------------
-if __name__ == "__main__":
-    from sklearn.datasets import make_regression
-
-    print("=== tune.py smoke test ===")
-    X, y = make_regression(n_samples=300, n_features=10, noise=30, random_state=42)
-
-    # Single-model demo
-    tuner = HyperparameterTuner(algo="ridge", method="grid", cv=5)
-    best_params, best_rmse = tuner.tune(X, y)
-    tuner.print_results()
-
-    # All-models demo
-    summary = tune_all_models(X, y, method="random", n_iter=15, save=False)
-    print("\nDone. Best params per model:")
-    for algo, info in summary.items():
-        print(f"  {algo}: {info['best_params']}  →  CV RMSE {info['best_cv_rmse']}")

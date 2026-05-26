@@ -1,0 +1,250 @@
+2026-05-26 22:43:59 | INFO     | __main__ | ============================================================
+2026-05-26 22:43:59 | INFO     | __main__ | PIPELINE START
+2026-05-26 22:43:59 | INFO     | __main__ | ============================================================
+2026-05-26 22:43:59 | INFO     | __main__ | Global seed set to 42.
+2026-05-26 22:43:59 | INFO     | __main__ | === STAGE: DATA LOADING ===
+2026-05-26 22:43:59 | ERROR    | __main__ | Pipeline failed with an unhandled exception.
+Traceback (most recent call last):
+  File "C:\Users\dhruv\Dropbox\Data\claude-pipeline\main.py", line 243, in main
+    X_train, X_test, y_train, y_test, loader = stage_load()
+                                               ^^^^^^^^^^^^
+  File "C:\Users\dhruv\Dropbox\Data\claude-pipeline\main.py", line 65, in stage_load
+    df = loader.load_data(CFG.data.raw_data_path)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\dhruv\Dropbox\Data\claude-pipeline\scripts\loader.py", line 71, in load_data
+    df = readers[file_ext]()
+         ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\dhruv\Dropbox\Data\claude-pipeline\scripts\loader.py", line 62, in <lambda>
+    ".csv":     lambda: pd.read_csv(path, **_options_for("csv")),
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\dhruv\anaconda\envs\.kag\Lib\site-packages\pandas\io\parsers\readers.py", line 1026, in read_csv
+    return _read(filepath_or_buffer, kwds)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\dhruv\anaconda\envs\.kag\Lib\site-packages\pandas\io\parsers\readers.py", line 620, in _read
+    parser = TextFileReader(filepath_or_buffer, **kwds)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\dhruv\anaconda\envs\.kag\Lib\site-packages\pandas\io\parsers\readers.py", line 1620, in __init__
+    self._engine = self._make_engine(f, self.engine)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\dhruv\anaconda\envs\.kag\Lib\site-packages\pandas\io\parsers\readers.py", line 1880, in _make_engine
+    self.handles = get_handle(
+                   ^^^^^^^^^^^
+  File "C:\Users\dhruv\anaconda\envs\.kag\Lib\site-packages\pandas\io\common.py", line 873, in get_handle
+    handle = open(
+             ^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\dhruv\\Dropbox\\Data\\claude-pipeline\\data\\raw\\aqi_data.csv'
+2026-05-26 22:45:16 | INFO     | __main__ | ============================================================
+2026-05-26 22:45:16 | INFO     | __main__ | PIPELINE START
+2026-05-26 22:45:16 | INFO     | __main__ | ============================================================
+2026-05-26 22:45:16 | INFO     | __main__ | Global seed set to 42.
+2026-05-26 22:45:16 | INFO     | __main__ | === STAGE: DATA LOADING ===
+2026-05-26 22:45:16 | INFO     | scripts.loader | Loaded C:\Users\dhruv\Dropbox\Data\claude-pipeline\data\raw\aqi_data.csv — shape (1275, 21)
+2026-05-26 22:45:16 | INFO     | __main__ | Split: X_train=(1020, 20)  X_test=(255, 20)
+2026-05-26 22:45:16 | INFO     | __main__ | === STAGE: PREPROCESSING ===
+2026-05-26 22:45:16 | INFO     | scripts.preprocessing | Dropping 0 high-null columns (thresh=0.50): []
+2026-05-26 22:45:16 | INFO     | scripts.preprocessing | Numeric imputer fitted (strategy=mean) on 20 cols.
+2026-05-26 22:45:16 | INFO     | scripts.preprocessing | Outlier bounds fitted for 20 columns.
+2026-05-26 22:45:16 | INFO     | scripts.preprocessing | Correlation drop (thresh=0.95): removing 4 cols: ['DPAvg', 'DPLow', 'SLPAvg', 'SLPLow']
+2026-05-26 22:45:16 | INFO     | scripts.preprocessing | Scaler 'standard' fitted on 16 columns.
+2026-05-26 22:45:16 | INFO     | scripts.preprocessing | Preprocessor fitted.  Output shape: (1020, 16)
+2026-05-26 22:45:16 | INFO     | __main__ | Preprocessed: X_train=(1020, 16)  X_test=(255, 16)
+2026-05-26 22:45:16 | INFO     | __main__ | === STAGE: HYPERPARAMETER TUNING ===
+2026-05-26 22:45:16 | INFO     | scripts.tune | [ridge] Starting random search | CV=5 | Grid size=5
+2026-05-26 22:45:22 | INFO     | scripts.tune | [ridge] Best Params : {'alpha': 100.0}
+2026-05-26 22:45:22 | INFO     | scripts.tune | [ridge] Best CV RMSE: 74.6184
+2026-05-26 22:45:22 | INFO     | scripts.tune | Tuning results saved -> C:\Users\dhruv\Dropbox\Data\claude-pipeline\logs\tuning_results.csv
+2026-05-26 22:45:22 | INFO     | __main__ | === STAGE: TRAINING ===
+2026-05-26 22:45:22 | INFO     | scripts.model | Model 'ridge' (ridge) fitted on 1020 samples.
+2026-05-26 22:45:22 | INFO     | __main__ | === STAGE: EVALUATION ===
+2026-05-26 22:45:22 | INFO     | scripts.eval | Regression Metrics
+2026-05-26 22:45:22 | INFO     | scripts.eval | ------------------------------
+2026-05-26 22:45:22 | INFO     | scripts.eval | MAE                 : 52.8906
+2026-05-26 22:45:22 | INFO     | scripts.eval | MSE                 : 6031.5651
+2026-05-26 22:45:22 | INFO     | scripts.eval | RMSE                : 77.6632
+2026-05-26 22:45:22 | INFO     | scripts.eval | MAPE                : 0.8459
+2026-05-26 22:45:22 | INFO     | scripts.eval | R2 Score            : 0.3213
+2026-05-26 22:45:22 | INFO     | scripts.eval | Adjusted R2         : 0.2756
+2026-05-26 22:45:22 | INFO     | scripts.eval | Explained Variance  : 0.3219
+2026-05-26 22:45:22 | INFO     | scripts.utils | Recorded ridge | metrics={'MAE': 52.89056898944362, 'MSE': 6031.565147348143, 'RMSE': 77.66315179895896, 'MAPE': 0.8459003564133138, 'R2 Score': 0.321250495316621, 'Adjusted R2': 0.27562027651437704, 'Explained Variance': 0.32188156945368396} | params={'alpha': 100.0, 'copy_X': True, 'fit_intercept': True, 'max_iter': None, 'positive': False, 'random_state': None, 'solver': 'auto', 'tol': 0.0001}
+2026-05-26 22:45:22 | INFO     | __main__ | === STAGE: VISUALIZATION ===
+2026-05-26 22:45:23 | INFO     | scripts.visualize | Figure saved -> C:\Users\dhruv\Dropbox\Data\claude-pipeline\reports\figures\histplot.png
+2026-05-26 22:45:32 | INFO     | scripts.visualize | Figure saved -> C:\Users\dhruv\Dropbox\Data\claude-pipeline\reports\figures\residuals.png
+2026-05-26 22:45:35 | INFO     | scripts.visualize | Figure saved -> C:\Users\dhruv\Dropbox\Data\claude-pipeline\reports\figures\actual_vs_predicted.png
+2026-05-26 22:45:38 | INFO     | scripts.visualize | Figure saved -> C:\Users\dhruv\Dropbox\Data\claude-pipeline\reports\figures\feature_importance.png
+2026-05-26 22:45:42 | INFO     | scripts.visualize | Figure saved -> C:\Users\dhruv\Dropbox\Data\claude-pipeline\reports\figures\heatmap.png
+2026-05-26 22:45:45 | INFO     | scripts.utils | Model saved -> C:\Users\dhruv\Dropbox\Data\claude-pipeline\models\model.pkl
+2026-05-26 22:45:45 | INFO     | scripts.utils | Preprocessor saved -> C:\Users\dhruv\Dropbox\Data\claude-pipeline\models\preprocessor.pkl
+2026-05-26 22:45:45 | INFO     | scripts.utils | Run summary saved -> C:\Users\dhruv\Dropbox\Data\claude-pipeline\outputs\last_run.json
+2026-05-26 22:45:45 | INFO     | __main__ | ============================================================
+2026-05-26 22:45:45 | INFO     | __main__ | PIPELINE COMPLETE — 28.9 seconds
+2026-05-26 22:45:45 | INFO     | __main__ | ============================================================
+2026-05-26 23:35:27 | INFO     | __main__ | ============================================================
+2026-05-26 23:35:27 | INFO     | __main__ | PIPELINE START
+2026-05-26 23:35:27 | INFO     | __main__ | ============================================================
+2026-05-26 23:35:27 | INFO     | __main__ | Global seed set to 42.
+2026-05-26 23:35:27 | INFO     | __main__ | === STAGE: DATA LOADING ===
+2026-05-26 23:35:27 | INFO     | scripts.loader | Loaded C:\Users\dhruv\Dropbox\Data\claude-pipeline\data\raw\aqi_data.csv — shape (1275, 21)
+2026-05-26 23:35:27 | ERROR    | __main__ | Pipeline failed with an unhandled exception.
+Traceback (most recent call last):
+  File "C:\Users\dhruv\Dropbox\Data\claude-pipeline\main.py", line 243, in main
+    X_train, X_test, y_train, y_test, loader = stage_load()
+                                               ^^^^^^^^^^^^
+  File "C:\Users\dhruv\Dropbox\Data\claude-pipeline\main.py", line 68, in stage_load
+    if CFG.data.columns_to_drop:
+       ^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'DataConfig' object has no attribute 'columns_to_drop'
+2026-05-26 23:35:58 | INFO     | __main__ | ============================================================
+2026-05-26 23:35:58 | INFO     | __main__ | PIPELINE START
+2026-05-26 23:35:58 | INFO     | __main__ | ============================================================
+2026-05-26 23:35:58 | INFO     | __main__ | Global seed set to 42.
+2026-05-26 23:35:58 | INFO     | __main__ | === STAGE: DATA LOADING ===
+2026-05-26 23:35:58 | INFO     | scripts.loader | Loaded C:\Users\dhruv\Dropbox\Data\claude-pipeline\data\raw\aqi_data.csv — shape (1275, 21)
+2026-05-26 23:35:58 | INFO     | __main__ | Split: X_train=(1020, 20)  X_test=(255, 20)
+2026-05-26 23:35:58 | INFO     | __main__ | === STAGE: PREPROCESSING ===
+2026-05-26 23:35:58 | ERROR    | __main__ | Pipeline failed with an unhandled exception.
+Traceback (most recent call last):
+  File "C:\Users\dhruv\Dropbox\Data\claude-pipeline\main.py", line 251, in main
+    X_train_proc, X_test_proc, preprocessor = stage_preprocess(X_train, X_test)
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\dhruv\Dropbox\Data\claude-pipeline\main.py", line 87, in stage_preprocess
+    preprocessor = Preprocessor()
+                   ^^^^^^^^^^^^^^
+  File "C:\Users\dhruv\Dropbox\Data\claude-pipeline\scripts\preprocessing.py", line 69, in __init__
+    self.encode_method         = encode_method         or cfg.encode_method
+                                                          ^^^^^^^^^^^^^^^^^
+AttributeError: 'PreprocessConfig' object has no attribute 'encode_method'
+2026-05-26 23:36:30 | INFO     | __main__ | ============================================================
+2026-05-26 23:36:30 | INFO     | __main__ | PIPELINE START
+2026-05-26 23:36:30 | INFO     | __main__ | ============================================================
+2026-05-26 23:36:30 | INFO     | __main__ | Global seed set to 42.
+2026-05-26 23:36:30 | INFO     | __main__ | === STAGE: DATA LOADING ===
+2026-05-26 23:36:30 | INFO     | scripts.loader | Loaded C:\Users\dhruv\Dropbox\Data\claude-pipeline\data\raw\aqi_data.csv — shape (1275, 21)
+2026-05-26 23:36:30 | INFO     | __main__ | Split: X_train=(1020, 20)  X_test=(255, 20)
+2026-05-26 23:36:30 | INFO     | __main__ | === STAGE: PREPROCESSING ===
+2026-05-26 23:36:30 | INFO     | scripts.preprocessing | Dropping 0 high-null columns (thresh=0.50): []
+2026-05-26 23:36:30 | INFO     | scripts.preprocessing | Numeric imputer fitted (strategy=mean) on 20 cols.
+2026-05-26 23:36:30 | INFO     | scripts.preprocessing | Outlier bounds fitted for 20 columns.
+2026-05-26 23:36:30 | INFO     | scripts.preprocessing | Correlation drop (thresh=0.95): removing 4 cols: ['DPAvg', 'DPLow', 'SLPAvg', 'SLPLow']
+2026-05-26 23:36:30 | INFO     | scripts.preprocessing | Scaler 'standard' fitted on 16 columns.
+2026-05-26 23:36:30 | INFO     | scripts.preprocessing | Preprocessor fitted.  Output shape: (1020, 16)
+2026-05-26 23:36:30 | INFO     | __main__ | Preprocessed: X_train=(1020, 16)  X_test=(255, 16)
+2026-05-26 23:36:30 | INFO     | __main__ | === STAGE: HYPERPARAMETER TUNING ===
+2026-05-26 23:36:30 | INFO     | scripts.tune | [ridge] Target transform 'log1p' detected. Transforming y_train for tuning.
+2026-05-26 23:36:30 | INFO     | scripts.tune | [ridge] Starting grid search | CV=5 | Grid size=6
+2026-05-26 23:36:37 | INFO     | scripts.tune | [ridge] Best Params : {'alpha': 100.0}
+2026-05-26 23:36:37 | INFO     | scripts.tune | [ridge] Best CV RMSE: 0.6636
+2026-05-26 23:36:37 | INFO     | scripts.tune | Tuning results saved -> C:\Users\dhruv\Dropbox\Data\claude-pipeline\logs\tuning_results.csv
+2026-05-26 23:36:37 | INFO     | __main__ | === STAGE: TRAINING ===
+2026-05-26 23:36:37 | INFO     | __main__ | === STAGE: EVALUATION ===
+2026-05-26 23:36:37 | INFO     | scripts.eval | Regression Metrics
+2026-05-26 23:36:37 | INFO     | scripts.eval | ------------------------------
+2026-05-26 23:36:37 | INFO     | scripts.eval | MAE                 : 54.7906
+2026-05-26 23:36:37 | INFO     | scripts.eval | MSE                 : 6858.5387
+2026-05-26 23:36:37 | INFO     | scripts.eval | RMSE                : 82.8163
+2026-05-26 23:36:37 | INFO     | scripts.eval | MAPE                : 0.6722
+2026-05-26 23:36:37 | INFO     | scripts.eval | R2 Score            : 0.2282
+2026-05-26 23:36:37 | INFO     | scripts.eval | Adjusted R2         : 0.1763
+2026-05-26 23:36:37 | INFO     | scripts.eval | Explained Variance  : 0.2881
+2026-05-26 23:36:37 | INFO     | scripts.utils | Recorded ridge | metrics={'MAE': 54.79064066387197, 'MSE': 6858.538737703734, 'RMSE': 82.81629512181605, 'MAPE': 0.6721665127923707, 'R2 Score': 0.22818876073735017, 'Adjusted R2': 0.1763022908709535, 'Explained Variance': 0.28808464989872584} | params={'alpha': 100.0, 'copy_X': True, 'fit_intercept': True, 'max_iter': None, 'positive': False, 'random_state': None, 'solver': 'auto', 'tol': 0.0001}
+2026-05-26 23:36:37 | INFO     | __main__ | === STAGE: VISUALIZATION ===
+2026-05-26 23:36:38 | INFO     | scripts.visualize | Figure saved -> C:\Users\dhruv\Dropbox\Data\claude-pipeline\reports\figures\histplot.png
+2026-05-26 23:36:42 | INFO     | scripts.visualize | Figure saved -> C:\Users\dhruv\Dropbox\Data\claude-pipeline\reports\figures\residuals.png
+2026-05-26 23:36:45 | INFO     | scripts.visualize | Figure saved -> C:\Users\dhruv\Dropbox\Data\claude-pipeline\reports\figures\actual_vs_predicted.png
+2026-05-26 23:36:47 | INFO     | scripts.visualize | Figure saved -> C:\Users\dhruv\Dropbox\Data\claude-pipeline\reports\figures\feature_importance.png
+2026-05-26 23:36:50 | INFO     | scripts.visualize | Figure saved -> C:\Users\dhruv\Dropbox\Data\claude-pipeline\reports\figures\heatmap.png
+2026-05-26 23:36:53 | ERROR    | __main__ | Pipeline failed with an unhandled exception.
+Traceback (most recent call last):
+  File "C:\Users\dhruv\Dropbox\Data\claude-pipeline\main.py", line 279, in main
+    save_model(model.model)
+               ^^^^^^^^^^^
+AttributeError: 'Model' object has no attribute 'model'
+2026-05-26 23:37:26 | INFO     | __main__ | ============================================================
+2026-05-26 23:37:26 | INFO     | __main__ | PIPELINE START
+2026-05-26 23:37:26 | INFO     | __main__ | ============================================================
+2026-05-26 23:37:26 | INFO     | __main__ | Global seed set to 42.
+2026-05-26 23:37:26 | INFO     | __main__ | === STAGE: DATA LOADING ===
+2026-05-26 23:37:26 | INFO     | scripts.loader | Loaded C:\Users\dhruv\Dropbox\Data\claude-pipeline\data\raw\aqi_data.csv — shape (1275, 21)
+2026-05-26 23:37:26 | INFO     | __main__ | Split: X_train=(1020, 20)  X_test=(255, 20)
+2026-05-26 23:37:26 | INFO     | __main__ | === STAGE: PREPROCESSING ===
+2026-05-26 23:37:26 | INFO     | scripts.preprocessing | Dropping 0 high-null columns (thresh=0.50): []
+2026-05-26 23:37:26 | INFO     | scripts.preprocessing | Numeric imputer fitted (strategy=mean) on 20 cols.
+2026-05-26 23:37:26 | INFO     | scripts.preprocessing | Outlier bounds fitted for 20 columns.
+2026-05-26 23:37:26 | INFO     | scripts.preprocessing | Correlation drop (thresh=0.95): removing 4 cols: ['DPAvg', 'DPLow', 'SLPAvg', 'SLPLow']
+2026-05-26 23:37:26 | INFO     | scripts.preprocessing | Scaler 'standard' fitted on 16 columns.
+2026-05-26 23:37:26 | INFO     | scripts.preprocessing | Preprocessor fitted.  Output shape: (1020, 16)
+2026-05-26 23:37:26 | INFO     | __main__ | Preprocessed: X_train=(1020, 16)  X_test=(255, 16)
+2026-05-26 23:37:26 | INFO     | __main__ | === STAGE: HYPERPARAMETER TUNING ===
+2026-05-26 23:37:26 | INFO     | scripts.tune | [ridge] Target transform 'log1p' detected. Transforming y_train for tuning.
+2026-05-26 23:37:26 | INFO     | scripts.tune | [ridge] Starting grid search | CV=5 | Grid size=6
+2026-05-26 23:37:33 | INFO     | scripts.tune | [ridge] Best Params : {'alpha': 100.0}
+2026-05-26 23:37:33 | INFO     | scripts.tune | [ridge] Best CV RMSE: 0.6636
+2026-05-26 23:37:33 | INFO     | scripts.tune | Tuning results saved -> C:\Users\dhruv\Dropbox\Data\claude-pipeline\logs\tuning_results.csv
+2026-05-26 23:37:33 | INFO     | __main__ | === STAGE: TRAINING ===
+2026-05-26 23:37:33 | INFO     | __main__ | === STAGE: EVALUATION ===
+2026-05-26 23:37:33 | INFO     | scripts.eval | Regression Metrics
+2026-05-26 23:37:33 | INFO     | scripts.eval | ------------------------------
+2026-05-26 23:37:33 | INFO     | scripts.eval | MAE                 : 54.7906
+2026-05-26 23:37:33 | INFO     | scripts.eval | MSE                 : 6858.5387
+2026-05-26 23:37:33 | INFO     | scripts.eval | RMSE                : 82.8163
+2026-05-26 23:37:33 | INFO     | scripts.eval | MAPE                : 0.6722
+2026-05-26 23:37:33 | INFO     | scripts.eval | R2 Score            : 0.2282
+2026-05-26 23:37:33 | INFO     | scripts.eval | Adjusted R2         : 0.1763
+2026-05-26 23:37:33 | INFO     | scripts.eval | Explained Variance  : 0.2881
+2026-05-26 23:37:33 | INFO     | scripts.utils | Recorded ridge | metrics={'MAE': 54.79064066387197, 'MSE': 6858.538737703734, 'RMSE': 82.81629512181605, 'MAPE': 0.6721665127923707, 'R2 Score': 0.22818876073735017, 'Adjusted R2': 0.1763022908709535, 'Explained Variance': 0.28808464989872584} | params={'alpha': 100.0, 'copy_X': True, 'fit_intercept': True, 'max_iter': None, 'positive': False, 'random_state': None, 'solver': 'auto', 'tol': 0.0001}
+2026-05-26 23:37:33 | INFO     | __main__ | === STAGE: VISUALIZATION ===
+2026-05-26 23:37:34 | INFO     | scripts.visualize | Figure saved -> C:\Users\dhruv\Dropbox\Data\claude-pipeline\reports\figures\histplot.png
+2026-05-26 23:37:38 | INFO     | scripts.visualize | Figure saved -> C:\Users\dhruv\Dropbox\Data\claude-pipeline\reports\figures\residuals.png
+2026-05-26 23:37:41 | INFO     | scripts.visualize | Figure saved -> C:\Users\dhruv\Dropbox\Data\claude-pipeline\reports\figures\actual_vs_predicted.png
+2026-05-26 23:37:44 | INFO     | scripts.visualize | Figure saved -> C:\Users\dhruv\Dropbox\Data\claude-pipeline\reports\figures\feature_importance.png
+2026-05-26 23:37:47 | INFO     | scripts.visualize | Figure saved -> C:\Users\dhruv\Dropbox\Data\claude-pipeline\reports\figures\heatmap.png
+2026-05-26 23:37:49 | INFO     | scripts.utils | Model saved -> C:\Users\dhruv\Dropbox\Data\claude-pipeline\models\model.pkl
+2026-05-26 23:37:49 | INFO     | scripts.utils | Preprocessor saved -> C:\Users\dhruv\Dropbox\Data\claude-pipeline\models\preprocessor.pkl
+2026-05-26 23:37:49 | INFO     | scripts.utils | Run summary saved -> C:\Users\dhruv\Dropbox\Data\claude-pipeline\outputs\last_run.json
+2026-05-26 23:37:49 | INFO     | __main__ | ============================================================
+2026-05-26 23:37:49 | INFO     | __main__ | PIPELINE COMPLETE — 23.3 seconds
+2026-05-26 23:37:49 | INFO     | __main__ | ============================================================
+2026-05-26 23:38:12 | INFO     | __main__ | ============================================================
+2026-05-26 23:38:12 | INFO     | __main__ | PIPELINE START
+2026-05-26 23:38:12 | INFO     | __main__ | ============================================================
+2026-05-26 23:38:12 | INFO     | __main__ | Global seed set to 42.
+2026-05-26 23:38:12 | INFO     | __main__ | === STAGE: DATA LOADING ===
+2026-05-26 23:38:12 | INFO     | scripts.loader | Loaded C:\Users\dhruv\Dropbox\Data\claude-pipeline\data\raw\aqi_data.csv — shape (1275, 21)
+2026-05-26 23:38:12 | INFO     | __main__ | Split: X_train=(1020, 20)  X_test=(255, 20)
+2026-05-26 23:38:12 | INFO     | __main__ | === STAGE: PREPROCESSING ===
+2026-05-26 23:38:12 | INFO     | scripts.preprocessing | Dropping 0 high-null columns (thresh=0.50): []
+2026-05-26 23:38:12 | INFO     | scripts.preprocessing | Numeric imputer fitted (strategy=mean) on 20 cols.
+2026-05-26 23:38:12 | INFO     | scripts.preprocessing | Outlier bounds fitted for 20 columns.
+2026-05-26 23:38:12 | INFO     | scripts.preprocessing | Correlation drop (thresh=0.95): removing 4 cols: ['DPAvg', 'DPLow', 'SLPAvg', 'SLPLow']
+2026-05-26 23:38:12 | INFO     | scripts.preprocessing | Scaler 'standard' fitted on 16 columns.
+2026-05-26 23:38:12 | INFO     | scripts.preprocessing | Preprocessor fitted.  Output shape: (1020, 16)
+2026-05-26 23:38:12 | INFO     | __main__ | Preprocessed: X_train=(1020, 16)  X_test=(255, 16)
+2026-05-26 23:38:12 | INFO     | __main__ | === STAGE: HYPERPARAMETER TUNING ===
+2026-05-26 23:38:12 | INFO     | scripts.tune | [ridge] Target transform 'log1p' detected. Transforming y_train for tuning.
+2026-05-26 23:38:12 | INFO     | scripts.tune | [ridge] Starting grid search | CV=5 | Grid size=6
+2026-05-26 23:38:16 | INFO     | scripts.tune | [ridge] Best Params : {'alpha': 100.0}
+2026-05-26 23:38:16 | INFO     | scripts.tune | [ridge] Best CV RMSE: 0.6636
+2026-05-26 23:38:16 | INFO     | scripts.tune | Tuning results saved -> C:\Users\dhruv\Dropbox\Data\claude-pipeline\logs\tuning_results.csv
+2026-05-26 23:38:16 | INFO     | __main__ | === STAGE: TRAINING ===
+2026-05-26 23:38:16 | INFO     | __main__ | === STAGE: EVALUATION ===
+2026-05-26 23:38:16 | INFO     | scripts.eval | Regression Metrics
+2026-05-26 23:38:16 | INFO     | scripts.eval | ------------------------------
+2026-05-26 23:38:16 | INFO     | scripts.eval | MAE                 : 54.7906
+2026-05-26 23:38:16 | INFO     | scripts.eval | MSE                 : 6858.5387
+2026-05-26 23:38:16 | INFO     | scripts.eval | RMSE                : 82.8163
+2026-05-26 23:38:16 | INFO     | scripts.eval | MAPE                : 0.6722
+2026-05-26 23:38:16 | INFO     | scripts.eval | R2 Score            : 0.2282
+2026-05-26 23:38:16 | INFO     | scripts.eval | Adjusted R2         : 0.1763
+2026-05-26 23:38:16 | INFO     | scripts.eval | Explained Variance  : 0.2881
+2026-05-26 23:38:16 | INFO     | scripts.utils | Recorded ridge | metrics={'MAE': 54.79064066387197, 'MSE': 6858.538737703734, 'RMSE': 82.81629512181605, 'MAPE': 0.6721665127923707, 'R2 Score': 0.22818876073735017, 'Adjusted R2': 0.1763022908709535, 'Explained Variance': 0.28808464989872584} | params={'alpha': 100.0, 'copy_X': True, 'fit_intercept': True, 'max_iter': None, 'positive': False, 'random_state': None, 'solver': 'auto', 'tol': 0.0001}
+2026-05-26 23:38:16 | INFO     | __main__ | === STAGE: VISUALIZATION ===
+2026-05-26 23:38:17 | INFO     | scripts.visualize | Figure saved -> C:\Users\dhruv\Dropbox\Data\claude-pipeline\reports\figures\histplot.png
+2026-05-26 23:38:24 | INFO     | scripts.visualize | Figure saved -> C:\Users\dhruv\Dropbox\Data\claude-pipeline\reports\figures\residuals.png
+2026-05-26 23:38:27 | INFO     | scripts.visualize | Figure saved -> C:\Users\dhruv\Dropbox\Data\claude-pipeline\reports\figures\actual_vs_predicted.png
+2026-05-26 23:38:29 | INFO     | scripts.visualize | Figure saved -> C:\Users\dhruv\Dropbox\Data\claude-pipeline\reports\figures\feature_importance.png
+2026-05-26 23:38:31 | INFO     | scripts.visualize | Figure saved -> C:\Users\dhruv\Dropbox\Data\claude-pipeline\reports\figures\heatmap.png
+2026-05-26 23:38:33 | INFO     | scripts.utils | Model saved -> C:\Users\dhruv\Dropbox\Data\claude-pipeline\models\model.pkl
+2026-05-26 23:38:33 | INFO     | scripts.utils | Preprocessor saved -> C:\Users\dhruv\Dropbox\Data\claude-pipeline\models\preprocessor.pkl
+2026-05-26 23:38:33 | INFO     | scripts.utils | Run summary saved -> C:\Users\dhruv\Dropbox\Data\claude-pipeline\outputs\last_run.json
+2026-05-26 23:38:33 | INFO     | __main__ | ============================================================
+2026-05-26 23:38:33 | INFO     | __main__ | PIPELINE COMPLETE — 21.5 seconds
+2026-05-26 23:38:33 | INFO     | __main__ | ============================================================

@@ -1,0 +1,9 @@
+numpy>=1.24
+pandas>=2.0
+scikit-learn>=1.4
+scipy>=1.11
+matplotlib>=3.7
+seaborn>=0.13
+joblib>=1.3
+plotly>=5.18          # optional — interactive plots
+scikit-optimize>=0.9  # optional — Bayesian tuning
