@@ -73,6 +73,62 @@ class DataLoader:
         return df
 
     @staticmethod
+    def eda_summary(df: pd.DataFrame) -> None:
+        """
+        Log a structured EDA summary of the raw dataset.
+
+        Satisfies Step 1 (shape / dtype checkpoint) and Step 2 (summary
+        statistics) of the classical ML workflow.  Called before any
+        train/test split so statistics reflect the full dataset.
+
+        Parameters
+        ----------
+        df : pd.DataFrame — raw feature matrix (may still include target)
+        """
+        sep = "=" * 60
+
+        # --- Shape & dtypes ---
+        logger.info(sep)
+        logger.info("EDA SUMMARY")
+        logger.info(sep)
+        logger.info("Shape      : %d rows × %d columns", *df.shape)
+        logger.info("Dtypes:\n%s", df.dtypes.to_string())
+
+        # --- Missing values ---
+        missing = df.isnull().sum()
+        missing = missing[missing > 0]
+        if missing.empty:
+            logger.info("Missing values : None")
+        else:
+            missing_pct = (missing / len(df) * 100).round(2)
+            missing_df = pd.DataFrame({"Count": missing, "Pct (%)": missing_pct})
+            logger.info("Missing values:\n%s", missing_df.to_string())
+
+        # --- Summary statistics (numeric) ---
+        num_cols = df.select_dtypes(include=["number"]).columns.tolist()
+        if num_cols:
+            logger.info("Numeric summary (mean / std / skew):")
+            desc = df[num_cols].agg(["mean", "median", "std", "min", "max"])
+            skew = df[num_cols].skew().rename("skew")
+            full = pd.concat([desc, skew.to_frame().T]).round(4)
+            logger.info("\n%s", full.to_string())
+
+        # --- Categorical columns ---
+        cat_cols = df.select_dtypes(include=["object", "category"]).columns.tolist()
+        if cat_cols:
+            logger.info("Categorical columns (%d): %s", len(cat_cols), cat_cols)
+            for col in cat_cols[:10]:   # limit to first 10 to avoid log spam
+                vc = df[col].value_counts()
+                logger.info(
+                    "  %s — %d unique values. Top 5:\n%s",
+                    col, df[col].nunique(), vc.head(5).to_string(),
+                )
+
+        logger.info(sep)
+
+
+
+    @staticmethod
     def save_data(df: pd.DataFrame, path: str | Path) -> None:
         """
         Save a DataFrame to CSV, Excel, JSON, or Parquet.

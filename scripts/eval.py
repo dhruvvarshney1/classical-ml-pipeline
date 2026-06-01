@@ -22,6 +22,7 @@ from sklearn.metrics import (
     f1_score,
     confusion_matrix,
     classification_report,
+    roc_auc_score,
 )
 
 from config import CFG
@@ -176,6 +177,30 @@ class Evaluator:
                 f1_score(y_true, y_pred, average="weighted", zero_division=0)
             )
 
+        # Step 10: ROC-AUC
+        if cfg.compute_roc_auc:
+            try:
+                classes = np.unique(np.concatenate([y_true, y_pred]))
+                if len(classes) == 2:
+                    # Binary: standard ROC-AUC
+                    metrics["ROC-AUC"] = float(
+                        roc_auc_score(y_true, y_pred)
+                    )
+                else:
+                    # Multi-class: One-vs-Rest with label binarisation
+                    from sklearn.preprocessing import label_binarize
+                    y_true_bin = label_binarize(y_true, classes=classes)
+                    y_pred_bin = label_binarize(y_pred, classes=classes)
+                    metrics["ROC-AUC (OvR)"] = float(
+                        roc_auc_score(
+                            y_true_bin, y_pred_bin,
+                            average="weighted",
+                            multi_class="ovr",
+                        )
+                    )
+            except Exception as exc:
+                logger.warning("ROC-AUC computation failed: %s", exc)
+
         cm     = confusion_matrix(y_true, y_pred)
         report = classification_report(y_true, y_pred, zero_division=0)
 
@@ -191,3 +216,58 @@ class Evaluator:
             "Confusion Matrix": cm,
             "Classification Report": report,
         }
+
+    # =========================================================================
+    # CROSS-VALIDATION vs TEST COMPARISON
+    # =========================================================================
+
+    @staticmethod
+    def compare_val_test(
+        cv_score: float,
+        test_score: float,
+        metric_name: str = "score",
+        higher_is_better: bool = True,
+    ) -> None:
+        """
+        Log a side-by-side comparison of CV score vs held-out test score.
+
+        Issues a WARNING when the performance drop exceeds the configured
+        ``val_test_drop_threshold`` — a signal of overfitting or data leakage
+        that should trigger a return to Phase 2.
+
+        Parameters
+        ----------
+        cv_score : float       — best CV score from hyperparameter search
+        test_score : float     — metric computed on the held-out test set
+        metric_name : str      — human-readable metric label for logging
+        higher_is_better : bool — True for accuracy/F1/AUC, False for RMSE/MAE
+        """
+        threshold = CFG.evaluation.val_test_drop_threshold
+
+        sep = "-" * 50
+        logger.info(sep)
+        logger.info("STEP 10 — CV vs Test Comparison")
+        logger.info(sep)
+        logger.info("Metric          : %s", metric_name)
+        logger.info("Best CV score   : %.4f", cv_score)
+        logger.info("Test set score  : %.4f", test_score)
+
+        if higher_is_better:
+            delta = cv_score - test_score
+            drop_pct = (delta / (abs(cv_score) + 1e-9)) * 100
+        else:
+            delta = test_score - cv_score
+            drop_pct = (delta / (abs(cv_score) + 1e-9)) * 100
+
+        logger.info("Delta           : %+.4f  (%+.1f%%)", -delta if higher_is_better else delta, -drop_pct if higher_is_better else drop_pct)
+
+        if drop_pct > threshold * 100:
+            logger.warning(
+                "[WARNING] Test performance dropped %.1f%% vs CV (threshold=%.0f%%). "
+                "Possible overfitting or data leakage — consider returning to Phase 2.",
+                drop_pct, threshold * 100,
+            )
+        else:
+            logger.info("[OK] Test performance within acceptable range (drop < %.0f%%).", threshold * 100)
+
+        logger.info(sep)

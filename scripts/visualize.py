@@ -48,12 +48,14 @@ class Visualizer:
         self.figures_dir = Path(figures_dir) if figures_dir else cfg.figures_dir
         self.figsize     = figsize     or cfg.figsize
         self.dpi         = dpi        or cfg.dpi
+        self.interactive = cfg.interactive
 
         sns.set_style(style or cfg.style)
         plt.rcParams.update({"figure.dpi": self.dpi})
 
+
     # =========================================================================
-    # INTERNAL SAVE
+    # INTERNAL SAVE / SHOW
     # =========================================================================
 
     def _save(self, name: str) -> None:
@@ -63,6 +65,19 @@ class Visualizer:
         path = self.figures_dir / f"{name}.png"
         plt.savefig(path, bbox_inches="tight")
         logger.info("Figure saved -> %s", path)
+
+    def _show(self) -> None:
+        """
+        Display the current figure only when running interactively.
+
+        In non-interactive (terminal / script) mode, the figure is saved to
+        disk and closed immediately so the pipeline never blocks on a GUI
+        window. Set ``CFG.viz.interactive = True`` to re-enable pop-up plots.
+        """
+        if self.interactive:
+            plt.show()
+        else:
+            plt.close("all")
 
     # =========================================================================
     # DISTRIBUTIONS
@@ -87,7 +102,7 @@ class Visualizer:
 
         plt.tight_layout()
         self._save("histplot")
-        plt.show()
+        self._show()
 
     def boxplot(
         self,
@@ -102,7 +117,7 @@ class Visualizer:
         plt.title("Box Plot")
         plt.tight_layout()
         self._save("boxplot")
-        plt.show()
+        self._show()
 
     # =========================================================================
     # RELATIONSHIPS
@@ -120,7 +135,7 @@ class Visualizer:
         sns.scatterplot(data=df, x=x, y=y, hue=hue, alpha=0.7)
         plt.title(f"{x} vs {y}")
         self._save(f"scatter_{x}_{y}")
-        plt.show()
+        self._show()
 
     def pairplot(
         self,
@@ -133,16 +148,28 @@ class Visualizer:
         subset = cols + ([hue] if hue else [])
         sns.pairplot(df[subset], hue=hue, diag_kind="kde")
         self._save("pairplot")
-        plt.show()
+        self._show()
 
-    def heatmap(self, corr: pd.DataFrame) -> None:
-        """Correlation heatmap."""
-        plt.figure(figsize=(10, 8))
-        sns.heatmap(corr, annot=True, fmt=".2f", cmap="coolwarm", center=0)
-        plt.title("Correlation Matrix")
+    def heatmap(self, corr: pd.DataFrame, max_annot: int = 30) -> None:
+        """
+        Correlation heatmap.
+
+        Annotations are disabled when the matrix exceeds ``max_annot``
+        features to avoid hanging matplotlib on high-dimensional data.
+        """
+        n = corr.shape[0]
+        annot = n <= max_annot
+        size  = max(8, min(n * 0.5, 20))
+        plt.figure(figsize=(size, size * 0.8))
+        sns.heatmap(
+            corr, annot=annot,
+            fmt=".2f" if annot else "",
+            cmap="coolwarm", center=0,
+        )
+        plt.title(f"Correlation Matrix ({n} features)")
         plt.tight_layout()
         self._save("heatmap")
-        plt.show()
+        self._show()
 
     def target_correlation(
         self,
@@ -165,7 +192,7 @@ class Visualizer:
         plt.title(f"Top {top_n} Features Correlated with Target")
         plt.tight_layout()
         self._save("target_correlation")
-        plt.show()
+        self._show()
 
     # =========================================================================
     # REGRESSION DIAGNOSTICS
@@ -188,7 +215,7 @@ class Visualizer:
 
         plt.tight_layout()
         self._save("residuals")
-        plt.show()
+        self._show()
 
     def qq_plot(self, residuals) -> None:
         """Normal Q-Q plot of residuals."""
@@ -196,7 +223,7 @@ class Visualizer:
         stats.probplot(residuals, dist="norm", plot=plt)
         plt.title("Q-Q Plot")
         self._save("qq_plot")
-        plt.show()
+        self._show()
 
     def actual_vs_predicted(self, y_true, y_pred) -> None:
         """Scatter plot of actual vs. predicted values with identity line."""
@@ -211,7 +238,7 @@ class Visualizer:
         plt.ylabel("Predicted")
         plt.title("Actual vs Predicted")
         self._save("actual_vs_predicted")
-        plt.show()
+        self._show()
 
     # =========================================================================
     # FEATURE IMPORTANCE
@@ -224,6 +251,11 @@ class Visualizer:
         top_n: int = 15,
     ) -> None:
         """Horizontal bar chart of feature importances."""
+        importances = np.asarray(importances).ravel()
+        feature_names = list(feature_names)
+        if len(feature_names) != len(importances):
+            feature_names = feature_names[: len(importances)]
+
         df = (
             pd.DataFrame({"Feature": feature_names, "Importance": importances})
             .sort_values("Importance", ascending=False)
@@ -236,7 +268,7 @@ class Visualizer:
         plt.title("Feature Importance")
         plt.tight_layout()
         self._save("feature_importance")
-        plt.show()
+        self._show()
 
     # =========================================================================
     # CLASSIFICATION
@@ -253,7 +285,7 @@ class Visualizer:
         plt.ylabel("Actual")
         plt.title("Confusion Matrix")
         self._save("confusion_matrix")
-        plt.show()
+        self._show()
 
     def roc_curve_plot(self, fpr, tpr, auc_score: float) -> None:
         """ROC curve with AUC annotation."""
@@ -265,7 +297,105 @@ class Visualizer:
         plt.title("ROC Curve")
         plt.legend()
         self._save("roc_curve")
-        plt.show()
+        self._show()
+
+    def roc_auc_plot(self, y_true, y_score, classes=None) -> None:
+        """
+        Plot ROC curve(s) with AUC annotation.
+
+        Handles binary (single curve) and multi-class (one curve per class,
+        One-vs-Rest) classification automatically.
+
+        Parameters
+        ----------
+        y_true : array-like — true class labels
+        y_score : array-like — probability scores or decision function output.
+                  For binary: shape (n,) or (n, 2). For multi-class: (n, k).
+        classes : list, optional — class labels (auto-detected if None)
+        """
+        from sklearn.metrics import roc_curve, auc
+        from sklearn.preprocessing import label_binarize
+
+        y_true  = np.asarray(y_true)
+        y_score = np.asarray(y_score)
+
+        unique_classes = classes or sorted(set(y_true.tolist()))
+        n_classes      = len(unique_classes)
+
+        plt.figure(figsize=(7, 5))
+
+        if n_classes == 2:
+            # Binary
+            scores_1d = y_score[:, 1] if y_score.ndim == 2 else y_score
+            fpr, tpr, _ = roc_curve(y_true, scores_1d, pos_label=unique_classes[1])
+            auc_val     = auc(fpr, tpr)
+            plt.plot(fpr, tpr, lw=2, label=f"ROC (AUC = {auc_val:.4f})")
+        else:
+            # Multi-class OvR
+            y_bin = label_binarize(y_true, classes=unique_classes)
+            for i, cls in enumerate(unique_classes):
+                scores_i = y_score[:, i] if y_score.ndim == 2 else y_score
+                fpr, tpr, _ = roc_curve(y_bin[:, i], scores_i)
+                auc_val     = auc(fpr, tpr)
+                plt.plot(fpr, tpr, lw=1.5, label=f"Class {cls} (AUC={auc_val:.3f})")
+
+        plt.plot([0, 1], [0, 1], "k--", lw=1)
+        plt.xlabel("False Positive Rate")
+        plt.ylabel("True Positive Rate")
+        plt.title("ROC Curve")
+        plt.legend(loc="lower right", fontsize=8)
+        plt.tight_layout()
+        self._save("roc_auc_curve")
+        self._show()
+
+    def skew_plot(
+        self,
+        df_before: pd.DataFrame,
+        df_after: pd.DataFrame,
+        cols: list[str] | None = None,
+        max_cols: int = 6,
+    ) -> None:
+        """
+        Plot before/after distributions for skew-corrected columns.
+
+        Parameters
+        ----------
+        df_before : pd.DataFrame — raw numeric data (pre-transform)
+        df_after  : pd.DataFrame — transformed data
+        cols      : list[str], optional — specific columns to show
+        max_cols  : int — cap the number of subplots to avoid huge figures
+        """
+        num_cols = df_before.select_dtypes(include=np.number).columns.tolist()
+        cols = list(cols or num_cols)[:max_cols]
+
+        if not cols:
+            logger.warning("skew_plot: no numeric columns found.")
+            return
+
+        n   = len(cols)
+        fig, axes = plt.subplots(n, 2, figsize=(10, 3 * n))
+        if n == 1:
+            axes = [axes]
+
+        for i, col in enumerate(cols):
+            if col not in df_before.columns or col not in df_after.columns:
+                continue
+            skew_before = float(df_before[col].skew())
+            skew_after  = float(df_after[col].skew()) if col in df_after.columns else float("nan")
+
+            sns.histplot(df_before[col].dropna(), bins=30, kde=True, ax=axes[i][0], color="steelblue")
+            axes[i][0].set_title(f"{col}  [Before]  skew={skew_before:.2f}")
+
+            if col in df_after.columns:
+                sns.histplot(df_after[col].dropna(), bins=30, kde=True, ax=axes[i][1], color="darkorange")
+                axes[i][1].set_title(f"{col}  [After]   skew={skew_after:.2f}")
+
+        plt.suptitle("Skew Correction: Before vs After", y=1.01)
+        plt.tight_layout()
+        self._save("skew_correction")
+        self._show()
+
+
 
     # =========================================================================
     # PLOTLY (optional)

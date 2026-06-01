@@ -12,11 +12,12 @@ from sklearn.model_selection import (
     GridSearchCV,
     RandomizedSearchCV,
     KFold,
+    StratifiedKFold,
     TimeSeriesSplit,
 )
 from sklearn.metrics import make_scorer, mean_squared_error
 
-from config import CFG, DEFAULT_PARAM_GRIDS, REGRESSION_MODELS, RANDOM_STATE
+from config import CFG, DEFAULT_PARAM_GRIDS, REGRESSION_MODELS, CLASSIFICATION_MODELS, RANDOM_STATE
 from logger import get_logger
 
 warnings.filterwarnings("ignore")
@@ -24,7 +25,7 @@ warnings.filterwarnings("ignore")
 logger = get_logger(__name__)
 
 DEFAULT_CV_FOLDS: int = CFG.tuning.cv_folds
-MODEL_REGISTRY:   dict[str, type] = REGRESSION_MODELS
+MODEL_REGISTRY:   dict[str, type] = CLASSIFICATION_MODELS if CFG.evaluation.task == "classification" else REGRESSION_MODELS
 
 def _neg_rmse(y_true, y_pred) -> float:
     """Return negative RMSE (higher = better, consistent with sklearn convention)."""
@@ -32,6 +33,12 @@ def _neg_rmse(y_true, y_pred) -> float:
 
 
 RMSE_SCORER = make_scorer(_neg_rmse, greater_is_better=True)
+
+
+def _default_scoring() -> Any:
+    if CFG.evaluation.task == "classification":
+        return "f1_weighted"
+    return RMSE_SCORER
 
 
 # =============================================================================
@@ -50,7 +57,7 @@ class HyperparameterTuner:
         algo: str | None = None,
         method: str | None = None,
         cv: int | None = None,
-        scoring: Any = RMSE_SCORER,
+        scoring: Any | None = None,
         n_iter: int | None = None,
         random_state: int | None = None,
         param_grid: dict | None = None,
@@ -64,7 +71,7 @@ class HyperparameterTuner:
         self.algo         = algo         or CFG.model.algo_key
         self.method       = method       or cfg.method
         self.cv           = cv           if cv is not None else cfg.cv_folds
-        self.scoring      = scoring
+        self.scoring      = scoring if scoring is not None else _default_scoring()
         self.n_iter       = n_iter       if n_iter is not None else cfg.n_iter
         self.random_state = random_state if random_state is not None else cfg.random_state
         self.n_jobs       = n_jobs       if n_jobs is not None else cfg.n_jobs
@@ -73,10 +80,13 @@ class HyperparameterTuner:
         self.time_series  = time_series  if time_series is not None else cfg.time_series
 
         if self.algo not in MODEL_REGISTRY:
-            raise ValueError(
-                f"Unknown algo '{self.algo}'.  "
-                f"Available: {list(MODEL_REGISTRY.keys())}"
+            fallback = next(iter(MODEL_REGISTRY))
+            logger.warning(
+                "algo_key '%s' is not valid for task '%s'. "
+                "Available: %s. Falling back to '%s'.",
+                self.algo, CFG.evaluation.task, list(MODEL_REGISTRY.keys()), fallback,
             )
+            self.algo = fallback
 
         self.param_grid = (
             param_grid
@@ -107,11 +117,16 @@ class HyperparameterTuner:
             y_train = np.log1p(y_train)
 
         estimator   = MODEL_REGISTRY[self.algo]()
-        cv_splitter = (
-            TimeSeriesSplit(n_splits=self.cv)
-            if self.time_series
-            else KFold(n_splits=self.cv, shuffle=True, random_state=self.random_state)
-        )
+        if self.time_series:
+            cv_splitter = TimeSeriesSplit(n_splits=self.cv)
+        elif CFG.evaluation.task == "classification":
+            cv_splitter = StratifiedKFold(
+                n_splits=self.cv,
+                shuffle=True,
+                random_state=self.random_state,
+            )
+        else:
+            cv_splitter = KFold(n_splits=self.cv, shuffle=True, random_state=self.random_state)
 
         if not self.param_grid:
             logger.info("[%s] No parameter grid. Fitting default estimator.", self.algo)
@@ -130,13 +145,16 @@ class HyperparameterTuner:
 
         self.search_       = search
         self.best_params_  = search.best_params_
-        # CV scores are returned as negative value by Scorer rules -> negate to evaluate as positive
-        self.best_score_   = -search.best_score_
+        if CFG.evaluation.task == "classification":
+            self.best_score_ = float(search.best_score_)
+        else:
+            # CV scores are returned as negative value by Scorer rules -> negate to evaluate as positive
+            self.best_score_ = -search.best_score_
         self.cv_results_   = pd.DataFrame(search.cv_results_)
         self._tuned        = True
 
         logger.info("[%s] Best Params : %s", self.algo, self.best_params_)
-        logger.info("[%s] Best CV RMSE: %.4f", self.algo, self.best_score_)
+        logger.info("[%s] Best CV score: %.4f", self.algo, self.best_score_)
 
         return self.best_params_, self.best_score_
 
@@ -162,9 +180,10 @@ class HyperparameterTuner:
             .head(top_n)
             .reset_index(drop=True)
         )
-        display["mean_test_score"] = -display["mean_test_score"]
+        if CFG.evaluation.task != "classification":
+            display["mean_test_score"] = -display["mean_test_score"]
         display.rename(
-            columns={"mean_test_score": "CV_RMSE", "std_test_score": "CV_STD"},
+            columns={"mean_test_score": "CV_SCORE", "std_test_score": "CV_STD"},
             inplace=True,
         )
 
@@ -174,7 +193,7 @@ class HyperparameterTuner:
         print(sep)
         print(display.to_string(index=False))
         print(f"\nBest Params : {self.best_params_}")
-        print(f"Best CV RMSE: {self.best_score_:.4f}")
+        print(f"Best CV Score: {self.best_score_:.4f}")
         print(sep)
 
     def save_results(self, filename: str | Path | None = None) -> str:
@@ -193,7 +212,7 @@ class HyperparameterTuner:
             "algo":         self.algo,
             "method":       self.method,
             "cv_folds":     self.cv,
-            "best_cv_rmse": best_score_val,
+            "best_cv_score": best_score_val,
             "best_params":  str(self.best_params_),
             "grid_size":    self._grid_size(),
             "n_iter":       self.n_iter if self.method != "grid" else "all",
@@ -335,7 +354,7 @@ def tune_all_models(
 
         summary[algo] = {
             "best_params":    best_params,
-            "best_cv_rmse":   round(best_score, 4) if best_score == best_score else None,
+            "best_cv_score":  round(best_score, 4) if best_score == best_score else None,
         }
 
     _print_summary_table(summary)
@@ -344,10 +363,10 @@ def tune_all_models(
 
 def _print_summary_table(summary: dict) -> None:
     rows = [
-        {"Model": algo, "Best CV RMSE": info["best_cv_rmse"], "Best Params": str(info["best_params"])}
+        {"Model": algo, "Best CV Score": info["best_cv_score"], "Best Params": str(info["best_params"])}
         for algo, info in summary.items()
     ]
-    df = pd.DataFrame(rows).sort_values("Best CV RMSE")
+    df = pd.DataFrame(rows).sort_values("Best CV Score", ascending=(CFG.evaluation.task != "classification"))
     sep = "=" * 70
     print(f"\n{sep}\nTuning Summary\n{sep}")
     print(df.to_string(index=False))

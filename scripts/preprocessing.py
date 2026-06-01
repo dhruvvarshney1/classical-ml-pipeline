@@ -1,18 +1,3 @@
-"""
-preprocessing.py — Leakage-safe preprocessing pipeline.
-
-BUGS FIXED vs original:
-  Bug 1 — drop_missing re-analyzed test data; now stores dropped_columns_ at fit time.
-  Bug 2 — apply_outliers impute method used test-set median; now uses stored training median.
-  Bug 3 — numeric_columns_ captured before drop_missing; now captured after.
-  Bug 12 — no is_fitted_ guard on transform(); added NotFittedError.
-
-New features:
-  - Optional VarianceThreshold-based feature selection (Issue 20).
-  - Optional correlation-based redundant-feature removal (Issue 21).
-  - Config-driven defaults via CFG.
-"""
-
 from __future__ import annotations
 
 import numpy as np
@@ -27,27 +12,17 @@ from sklearn.preprocessing import (
     RobustScaler,
     Normalizer,
     LabelEncoder,
+    OrdinalEncoder,
 )
 
 from config import CFG
 from logger import get_logger
+from scripts.feature_engineering import FeatureEngineer
 
 logger = get_logger(__name__)
 
 
 class Preprocessor:
-    """
-    Leakage-safe preprocessing for tabular regression / classification datasets.
-
-    Workflow
-    --------
-    1. Call ``fit_transform(X_train)`` on training data only.
-    2. Call ``transform(X_test)``   on test / validation data.
-
-    All statistics (imputation fills, scaler parameters, outlier bounds, encoder
-    classes, dropped column lists) are learned exclusively from X_train and
-    stored as ``_*`` private state, then applied unchanged to X_test.
-    """
 
     def __init__(
         self,
@@ -61,6 +36,9 @@ class Preprocessor:
         scale_columns: list[str] | None = None,
         variance_threshold: float | None = None,
         correlation_threshold: float | None = None,
+        ordinal_columns: dict[str, list] | None = None,
+        skew_threshold: float | None = None,
+        skew_transform: str | None = None,
     ) -> None:
         cfg = CFG.preprocess
 
@@ -75,11 +53,25 @@ class Preprocessor:
         self.variance_threshold    = variance_threshold    if variance_threshold is not None else cfg.variance_threshold
         self.correlation_threshold = correlation_threshold if correlation_threshold is not None else cfg.correlation_threshold
 
+        # Step 5: Ordinal encoding — mapping col -> ordered categories
+        self.ordinal_columns = (
+            ordinal_columns if ordinal_columns is not None else (cfg.ordinal_columns or {})
+        )
+
+        # Step 7: Skew correction — pick up from config if not overridden
+        _skew_thresh = skew_threshold if skew_threshold is not None else cfg.skew_threshold
+        _skew_tf     = skew_transform  if skew_transform  is not None else cfg.skew_transform
+        self._feature_engineer = FeatureEngineer(
+            skew_threshold=_skew_thresh,
+            skew_transform=_skew_tf,
+        )
+
         # ---- Learned state (set during fit_transform) ----
         self.scaler: StandardScaler | MinMaxScaler | RobustScaler | Normalizer | None = None
         self.numeric_imputer:     SimpleImputer | None = None
         self.categorical_imputer: SimpleImputer | None = None
         self.label_encoders:  dict[str, LabelEncoder] = {}
+        self.ordinal_encoder: OrdinalEncoder | None = None
         self.variance_selector: VarianceThreshold | None = None
 
         # Bug 1 fix: store which columns were dropped due to high nulls
@@ -89,6 +81,8 @@ class Preprocessor:
         self.numeric_columns_:  list[str] = []
         self._onehot_columns:   list[str] | None = None
         self._corr_drop_cols:   list[str] = []
+        self.cat_cols_:         list[str] = []
+        self._ordinal_cols_fitted: list[str] = []   # Step 5: columns fitted with OrdinalEncoder
         self.is_fitted_: bool = False
 
     # =========================================================================
@@ -109,6 +103,14 @@ class Preprocessor:
         """
         df = df.copy()
 
+        # Explicit binary mapping for gender and prev_default to keep them as single numeric columns
+        for col, mapping in [("gender", {"male": 0, "female": 1}), ("prev_default", {"No": 0, "Yes": 1})]:
+            if col in df.columns:
+                if not np.issubdtype(df[col].dtype, np.number):
+                    df[col] = df[col].map(mapping).fillna(0).astype(int)
+
+        self.cat_cols_ = df.select_dtypes(include=["object", "category"]).columns.tolist()
+
         # 1. Drop high-null columns — store which ones were dropped (Bug 1 fix)
         if self.drop_missing_thresh is not None:
             df = self._fit_drop_missing(df)
@@ -123,6 +125,9 @@ class Preprocessor:
 
         # 4. Bug 3 fix: capture numeric columns AFTER all drops
         self.numeric_columns_ = df.select_dtypes(include=["number"]).columns.tolist()
+
+        # 4b. Step 7: Apply skew correction to numeric columns (fit on training data)
+        df = self._feature_engineer.fit_transform(df)
 
         # 5. Remove zero-variance features
         if self.variance_threshold is not None:
@@ -161,6 +166,12 @@ class Preprocessor:
 
         df = df.copy()
 
+        # Explicit binary mapping for gender and prev_default to keep them as single numeric columns
+        for col, mapping in [("gender", {"male": 0, "female": 1}), ("prev_default", {"No": 0, "Yes": 1})]:
+            if col in df.columns:
+                if not np.issubdtype(df[col].dtype, np.number):
+                    df[col] = df[col].map(mapping).fillna(0).astype(int)
+
         # 1. Drop the same columns identified during fit (Bug 1 fix)
         if self.dropped_columns_:
             cols_present = [c for c in self.dropped_columns_ if c in df.columns]
@@ -172,6 +183,9 @@ class Preprocessor:
         # 3. Apply fitted outlier bounds (uses stored training medians — Bug 2 fix)
         if self.outlier_method:
             df = self._apply_outliers(df)
+
+        # 3b. Step 7: Apply fitted skew correction
+        df = self._feature_engineer.transform(df)
 
         # 4. Apply variance selector
         if self.variance_selector is not None:
@@ -354,6 +368,8 @@ class Preprocessor:
             return self._encode_labels(df, fit=fit)
         if self.encode_method == "onehot":
             return self._encode_onehot(df, fit=fit)
+        if self.encode_method == "ordinal":
+            return self._encode_ordinal(df, fit=fit)
         raise ValueError(f"Unsupported encode_method: {self.encode_method}")
 
     def _encode_onehot(self, df: pd.DataFrame, fit: bool = True) -> pd.DataFrame:
@@ -407,12 +423,66 @@ class Preprocessor:
 
         return df
 
+    def _encode_ordinal(self, df: pd.DataFrame, fit: bool = True) -> pd.DataFrame:
+        """
+        Ordinal-encode categorical columns using the user-supplied category order.
+
+        Columns listed in ``self.ordinal_columns`` are encoded with
+        ``OrdinalEncoder`` (preserving rank).  Any remaining categorical
+        columns are one-hot encoded so nothing is lost.
+
+        Parameters
+        ----------
+        df : pd.DataFrame
+        fit : bool — True during fit_transform, False during transform
+        """
+        df = df.copy()
+        cat_cols = df.select_dtypes(include=["object", "category"]).columns.tolist()
+
+        ordinal_cols = [c for c in self.ordinal_columns if c in cat_cols]
+        remaining_cat = [c for c in cat_cols if c not in ordinal_cols]
+
+        if fit:
+            if ordinal_cols:
+                categories = [self.ordinal_columns[c] for c in ordinal_cols]
+                self.ordinal_encoder = OrdinalEncoder(
+                    categories=categories,
+                    handle_unknown="use_encoded_value",
+                    unknown_value=-1,
+                )
+                df[ordinal_cols] = self.ordinal_encoder.fit_transform(
+                    df[ordinal_cols].astype(str)
+                )
+                self._ordinal_cols_fitted = ordinal_cols
+                logger.info(
+                    "OrdinalEncoder fitted on %d columns: %s", len(ordinal_cols), ordinal_cols
+                )
+        else:
+            if self.ordinal_encoder is not None and self._ordinal_cols_fitted:
+                cols_present = [c for c in self._ordinal_cols_fitted if c in df.columns]
+                if cols_present:
+                    df[cols_present] = self.ordinal_encoder.transform(
+                        df[cols_present].astype(str)
+                    )
+
+        # One-hot encode any remaining nominal categoricals
+        if remaining_cat:
+            df_enc = pd.get_dummies(df, columns=remaining_cat, drop_first=self.drop_first, dtype=int)
+            if fit:
+                self._onehot_columns = df_enc.columns.tolist()
+            return self._align_onehot(df_enc)
+
+        return df
+
     def _scale(self, df: pd.DataFrame, fit: bool = True) -> pd.DataFrame:
+
         """Fit (or apply) the configured scaler on numeric columns."""
         if self.scaling_method is None:
             return df
 
         df = df.copy()
+        # Scale all numeric columns by default (matching notebook behaviour).
+        # If the user has configured an explicit scale_columns list, use that instead.
         columns = self.scale_columns or df.select_dtypes(include=["number"]).columns.tolist()
         existing = [c for c in columns if c in df.columns]
 

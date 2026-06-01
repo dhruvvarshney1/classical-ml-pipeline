@@ -1,10 +1,11 @@
 from __future__ import annotations
 
 import numpy as np
+import pandas as pd
 from sklearn.base import clone
 from sklearn.utils.validation import check_is_fitted
 
-from config import CFG, REGRESSION_MODELS
+from config import CFG, REGRESSION_MODELS, CLASSIFICATION_MODELS
 from logger import get_logger
 
 logger = get_logger(__name__)
@@ -15,21 +16,37 @@ class Model:
         self.name = name
         self.algo_key = algo_key
         params = initial_params or {}
-        # Initializes pure scikit-learn model class directly from registry
-        self.estimator = REGRESSION_MODELS[algo_key](**params)
+        # Select registry based on task type
+        registry = CLASSIFICATION_MODELS if CFG.evaluation.task == "classification" else REGRESSION_MODELS
+        if algo_key not in registry:
+            fallback = next(iter(registry))
+            logger.warning(
+                "algo_key '%s' not found in %s registry. Falling back to '%s'.",
+                algo_key, CFG.evaluation.task, fallback,
+            )
+            algo_key = fallback
+            self.algo_key = algo_key
+        self.estimator = registry[algo_key](**params)
 
     def fit(self, X, y):
-        # Automatically transform target if log1p config toggle is set
-        if CFG.data.target_transform == "log1p":
+        # Automatically transform target if log1p config toggle is set (regression only)
+        if CFG.evaluation.task == "regression" and CFG.data.target_transform == "log1p":
             y = np.log1p(y)
         self.estimator.fit(X, y)
         return self
 
     def predict(self, X):
         predictions = self.estimator.predict(X)
-        # Safely convert target predictions back to normal AQI scales
-        if CFG.data.target_transform == "log1p":
+        # Safely convert target predictions back to normal AQI scales for regression
+        if CFG.evaluation.task == "regression" and CFG.data.target_transform == "log1p":
             predictions = np.expm1(predictions)
+
+        # Apply custom business decision pipeline overrides if enabled
+        if CFG.decision.enabled:
+            if isinstance(X, pd.DataFrame) and CFG.decision.rule_column in X.columns:
+                mask = (X[CFG.decision.rule_column] == CFG.decision.rule_value).values
+                predictions[mask] = CFG.decision.override_value
+
         return predictions
 
     # =========================================================================
