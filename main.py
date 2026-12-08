@@ -258,7 +258,10 @@ def stage_visualize(
 
     if cfg.plot_feature_imp:
         try:
-            importances = np.asarray(model.feature_importances_).ravel()
+            importances = np.asarray(model.feature_importances_)
+            if importances.ndim > 1:
+                importances = np.mean(importances, axis=0)
+            importances = importances.ravel()
             feature_names = (
                 list(X_train.columns)
                 if hasattr(X_train, "columns")
@@ -268,7 +271,12 @@ def stage_visualize(
         except AttributeError:
             # Linear models expose coef_ not feature_importances_
             try:
-                coefs = np.abs(np.asarray(model.coef_)).ravel()
+                coefs = np.asarray(model.coef_)
+                if coefs.ndim > 1:
+                    coefs = np.mean(np.abs(coefs), axis=0)
+                else:
+                    coefs = np.abs(coefs)
+                coefs = coefs.ravel()
                 feature_names = (
                     list(X_train.columns)
                     if hasattr(X_train, "columns")
@@ -290,9 +298,7 @@ def stage_visualize(
     if cfg.plot_roc_curve and CFG.evaluation.task == "classification":
         try:
             if hasattr(model.estimator, "predict_proba"):
-                y_score = model.estimator.predict_proba(
-                    X_train if not hasattr(X_train, "values") else X_train
-                )
+                y_score = model.estimator.predict_proba(X_test_proc)
                 # Use test data predictions for the ROC plot
                 # (y_score was computed on X_train here only as a fallback;
                 #  see main() where X_test_proc is passed in)

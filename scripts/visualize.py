@@ -254,7 +254,10 @@ class Visualizer:
         importances = np.asarray(importances).ravel()
         feature_names = list(feature_names)
         if len(feature_names) != len(importances):
-            feature_names = feature_names[: len(importances)]
+            if len(feature_names) > len(importances):
+                feature_names = feature_names[: len(importances)]
+            else:
+                feature_names = feature_names + [f"f{i}" for i in range(len(feature_names), len(importances))]
 
         df = (
             pd.DataFrame({"Feature": feature_names, "Importance": importances})

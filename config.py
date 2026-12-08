@@ -121,14 +121,12 @@ DEFAULT_CV_FOLDS: int = 5
 
 @dataclass
 class DataConfig:
-    raw_data_path: Path = DATA_DIR / "spaceship_titanic_train.csv"
-    test_data_path: Path = DATA_DIR / "spaceship_titanic_test.csv"
+    raw_data_path: Path = DATA_DIR / "train.csv"
+    test_data_path: Path = DATA_DIR / "test.csv"
     processed_data_path: Path = DATA_DIR / "processed"
-    target_column: str = "Transported"
+    target_column: str = "health_condition"
     # Drop ID columns and high-cardinality text that OHE would explode
-    columns_to_drop: list[str] = field(default_factory=lambda: [
-        "PassengerId", "Name", "Ticket", "Cabin",
-    ])
+    columns_to_drop: list[str] = field(default_factory=lambda: [])
     # Binary classification labels should not be transformed.
     target_transform: str | None = None 
 

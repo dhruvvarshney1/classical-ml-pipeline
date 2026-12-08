@@ -2829,3 +2829,1041 @@ weighted avg       0.76      0.75      0.75      1739
 2026-06-01 12:35:25 | INFO     | __main__ | ============================================================
 2026-06-01 12:35:25 | INFO     | __main__ | PIPELINE COMPLETE — 11.8 seconds
 2026-06-01 12:35:25 | INFO     | __main__ | ============================================================
+2026-07-22 13:19:17 | INFO     | __main__ | ============================================================
+2026-07-22 13:19:17 | INFO     | __main__ | PIPELINE START
+2026-07-22 13:19:17 | INFO     | __main__ | ============================================================
+2026-07-22 13:19:17 | INFO     | __main__ | Global seed set to 42.
+2026-07-22 13:19:17 | INFO     | __main__ | === STAGE: DATA LOADING ===
+2026-07-22 13:19:18 | INFO     | scripts.loader | Loaded C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\data\train.csv — shape (690088, 15)
+2026-07-22 13:19:18 | INFO     | __main__ | Dropped columns: ['PassengerId', 'Name', 'Ticket', 'Cabin']
+2026-07-22 13:19:18 | INFO     | __main__ | === STAGE: EDA ===
+2026-07-22 13:19:18 | INFO     | scripts.loader | ============================================================
+2026-07-22 13:19:18 | INFO     | scripts.loader | EDA SUMMARY
+2026-07-22 13:19:18 | INFO     | scripts.loader | ============================================================
+2026-07-22 13:19:18 | INFO     | scripts.loader | Shape      : 690088 rows × 15 columns
+2026-07-22 13:19:18 | INFO     | scripts.loader | Dtypes:
+id                           int64
+health_condition            object
+sleep_duration             float64
+heart_rate                 float64
+bmi                        float64
+calorie_expenditure        float64
+step_count                 float64
+exercise_duration          float64
+water_intake               float64
+diet_type                   object
+stress_level                object
+sleep_quality               object
+physical_activity_level     object
+smoking_alcohol             object
+gender                      object
+2026-07-22 13:19:18 | INFO     | scripts.loader | Missing values:
+                         Count  Pct (%)
+sleep_duration           75999    11.01
+heart_rate                7833     1.14
+bmi                      13898     2.01
+calorie_expenditure      52853     7.66
+step_count               13916     2.02
+exercise_duration         6901     1.00
+water_intake             43477     6.30
+diet_type                 6901     1.00
+stress_level             82811    12.00
+sleep_quality            58331     8.45
+physical_activity_level  36621     5.31
+smoking_alcohol          28582     4.14
+gender                   21373     3.10
+2026-07-22 13:19:18 | INFO     | scripts.loader | Numeric summary (mean / std / skew):
+2026-07-22 13:19:18 | INFO     | scripts.loader | 
+                 id  sleep_duration  heart_rate      bmi  calorie_expenditure  step_count  exercise_duration  water_intake
+mean    345043.5000          6.9926     75.0965  22.9849            2226.0849   8615.9531            38.7515        2.1885
+median  345043.5000          6.9900     75.1000  22.9900            2241.0000   8856.0000            39.4000        2.1700
+std     199211.3906          1.2154      8.1751   2.4818             347.5321   3929.3998            14.7422        0.5185
+min          0.0000          3.0000     50.0000  16.0000            1200.0000   1002.0000             0.0000        0.5000
+max     690087.0000         10.0000    107.7000  34.8200            3580.0000  14999.0000            99.8000        4.7200
+skew         0.0000         -0.0082      0.0004   0.0246              -0.1839     -0.1802            -0.3746        0.1100
+2026-07-22 13:19:18 | INFO     | scripts.loader | Categorical columns (7): ['health_condition', 'diet_type', 'stress_level', 'sleep_quality', 'physical_activity_level', 'smoking_alcohol', 'gender']
+2026-07-22 13:19:18 | INFO     | scripts.loader |   health_condition — 3 unique values. Top 5:
+health_condition
+at-risk      592561
+unhealthy     57724
+fit           39803
+2026-07-22 13:19:18 | INFO     | scripts.loader |   diet_type — 3 unique values. Top 5:
+diet_type
+veg         231432
+balanced    226888
+non-veg     224867
+2026-07-22 13:19:18 | INFO     | scripts.loader |   stress_level — 3 unique values. Top 5:
+stress_level
+medium    261819
+high      177750
+low       167708
+2026-07-22 13:19:18 | INFO     | scripts.loader |   sleep_quality — 3 unique values. Top 5:
+sleep_quality
+average    213948
+poor       212166
+good       205643
+2026-07-22 13:19:18 | INFO     | scripts.loader |   physical_activity_level — 3 unique values. Top 5:
+physical_activity_level
+moderate     221041
+sedentary    219784
+active       212642
+2026-07-22 13:19:18 | INFO     | scripts.loader |   smoking_alcohol — 3 unique values. Top 5:
+smoking_alcohol
+yes           223730
+no            219791
+occasional    217985
+2026-07-22 13:19:18 | INFO     | scripts.loader |   gender — 3 unique values. Top 5:
+gender
+male      237756
+female    224016
+other     206943
+2026-07-22 13:19:18 | INFO     | scripts.loader | ============================================================
+2026-07-22 13:19:34 | INFO     | scripts.visualize | Figure saved -> C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\reports\figures\histplot.png
+2026-07-22 13:19:35 | INFO     | scripts.visualize | Figure saved -> C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\reports\figures\heatmap.png
+2026-07-22 13:19:35 | INFO     | __main__ | === STAGE: SPLIT ===
+2026-07-22 13:19:35 | ERROR    | __main__ | Pipeline failed with an unhandled exception.
+Traceback (most recent call last):
+  File "C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\main.py", line 457, in main
+    X_train, X_test, y_train, y_test = stage_split(df, loader)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\main.py", line 117, in stage_split
+    X, y = loader.feature_target_split(df)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\scripts\loader.py", line 194, in feature_target_split
+    raise ValueError(f"Target column '{target}' not found in DataFrame.")
+ValueError: Target column 'Transported' not found in DataFrame.
+2026-07-22 13:19:53 | INFO     | __main__ | ============================================================
+2026-07-22 13:19:53 | INFO     | __main__ | PIPELINE START
+2026-07-22 13:19:53 | INFO     | __main__ | ============================================================
+2026-07-22 13:19:53 | INFO     | __main__ | Global seed set to 42.
+2026-07-22 13:19:53 | INFO     | __main__ | === STAGE: DATA LOADING ===
+2026-07-22 13:19:53 | INFO     | scripts.loader | Loaded C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\data\train.csv — shape (690088, 15)
+2026-07-22 13:19:53 | INFO     | __main__ | Dropped columns: ['PassengerId', 'Name', 'Ticket', 'Cabin']
+2026-07-22 13:19:53 | INFO     | __main__ | === STAGE: EDA ===
+2026-07-22 13:19:53 | INFO     | scripts.loader | ============================================================
+2026-07-22 13:19:53 | INFO     | scripts.loader | EDA SUMMARY
+2026-07-22 13:19:53 | INFO     | scripts.loader | ============================================================
+2026-07-22 13:19:53 | INFO     | scripts.loader | Shape      : 690088 rows × 15 columns
+2026-07-22 13:19:53 | INFO     | scripts.loader | Dtypes:
+id                           int64
+health_condition            object
+sleep_duration             float64
+heart_rate                 float64
+bmi                        float64
+calorie_expenditure        float64
+step_count                 float64
+exercise_duration          float64
+water_intake               float64
+diet_type                   object
+stress_level                object
+sleep_quality               object
+physical_activity_level     object
+smoking_alcohol             object
+gender                      object
+2026-07-22 13:19:53 | INFO     | scripts.loader | Missing values:
+                         Count  Pct (%)
+sleep_duration           75999    11.01
+heart_rate                7833     1.14
+bmi                      13898     2.01
+calorie_expenditure      52853     7.66
+step_count               13916     2.02
+exercise_duration         6901     1.00
+water_intake             43477     6.30
+diet_type                 6901     1.00
+stress_level             82811    12.00
+sleep_quality            58331     8.45
+physical_activity_level  36621     5.31
+smoking_alcohol          28582     4.14
+gender                   21373     3.10
+2026-07-22 13:19:53 | INFO     | scripts.loader | Numeric summary (mean / std / skew):
+2026-07-22 13:19:53 | INFO     | scripts.loader | 
+                 id  sleep_duration  heart_rate      bmi  calorie_expenditure  step_count  exercise_duration  water_intake
+mean    345043.5000          6.9926     75.0965  22.9849            2226.0849   8615.9531            38.7515        2.1885
+median  345043.5000          6.9900     75.1000  22.9900            2241.0000   8856.0000            39.4000        2.1700
+std     199211.3906          1.2154      8.1751   2.4818             347.5321   3929.3998            14.7422        0.5185
+min          0.0000          3.0000     50.0000  16.0000            1200.0000   1002.0000             0.0000        0.5000
+max     690087.0000         10.0000    107.7000  34.8200            3580.0000  14999.0000            99.8000        4.7200
+skew         0.0000         -0.0082      0.0004   0.0246              -0.1839     -0.1802            -0.3746        0.1100
+2026-07-22 13:19:54 | INFO     | scripts.loader | Categorical columns (7): ['health_condition', 'diet_type', 'stress_level', 'sleep_quality', 'physical_activity_level', 'smoking_alcohol', 'gender']
+2026-07-22 13:19:54 | INFO     | scripts.loader |   health_condition — 3 unique values. Top 5:
+health_condition
+at-risk      592561
+unhealthy     57724
+fit           39803
+2026-07-22 13:19:54 | INFO     | scripts.loader |   diet_type — 3 unique values. Top 5:
+diet_type
+veg         231432
+balanced    226888
+non-veg     224867
+2026-07-22 13:19:54 | INFO     | scripts.loader |   stress_level — 3 unique values. Top 5:
+stress_level
+medium    261819
+high      177750
+low       167708
+2026-07-22 13:19:54 | INFO     | scripts.loader |   sleep_quality — 3 unique values. Top 5:
+sleep_quality
+average    213948
+poor       212166
+good       205643
+2026-07-22 13:19:54 | INFO     | scripts.loader |   physical_activity_level — 3 unique values. Top 5:
+physical_activity_level
+moderate     221041
+sedentary    219784
+active       212642
+2026-07-22 13:19:54 | INFO     | scripts.loader |   smoking_alcohol — 3 unique values. Top 5:
+smoking_alcohol
+yes           223730
+no            219791
+occasional    217985
+2026-07-22 13:19:54 | INFO     | scripts.loader |   gender — 3 unique values. Top 5:
+gender
+male      237756
+female    224016
+other     206943
+2026-07-22 13:19:54 | INFO     | scripts.loader | ============================================================
+2026-07-22 13:20:09 | INFO     | scripts.visualize | Figure saved -> C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\reports\figures\histplot.png
+2026-07-22 13:20:09 | INFO     | scripts.visualize | Figure saved -> C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\reports\figures\heatmap.png
+2026-07-22 13:20:09 | INFO     | __main__ | === STAGE: SPLIT ===
+2026-07-22 13:20:10 | INFO     | __main__ | Split: X_train=(552070, 14)  X_test=(138018, 14)
+2026-07-22 13:20:10 | INFO     | __main__ | === STAGE: PREPROCESSING ===
+2026-07-22 13:20:10 | INFO     | scripts.preprocessing | Dropping 0 high-null columns (thresh=0.50): []
+2026-07-22 13:20:10 | INFO     | scripts.preprocessing | Numeric imputer fitted (strategy=mean) on 9 cols.
+2026-07-22 13:20:10 | INFO     | scripts.preprocessing | Categorical imputer fitted on 5 cols.
+2026-07-22 13:20:11 | INFO     | scripts.preprocessing | Outlier bounds fitted for 9 columns.
+2026-07-22 13:20:11 | INFO     | scripts.feature_engineering | No columns exceed skew threshold (1.00). Skew correction skipped.
+2026-07-22 13:20:11 | INFO     | scripts.preprocessing | Scaler 'standard' fitted on 19 columns.
+2026-07-22 13:20:11 | INFO     | scripts.preprocessing | Preprocessor fitted.  Output shape: (552070, 19)
+2026-07-22 13:20:12 | INFO     | __main__ | Preprocessed: X_train=(552070, 19)  X_test=(138018, 19)
+2026-07-22 13:20:12 | INFO     | __main__ | === STAGE: HYPERPARAMETER TUNING ===
+2026-07-22 13:20:12 | INFO     | scripts.tune | [logistic] Starting random search | CV=5 | Grid size=4
+2026-07-22 13:20:27 | INFO     | scripts.tune | [logistic] Best Params : {'max_iter': 1000, 'C': 10.0}
+2026-07-22 13:20:27 | INFO     | scripts.tune | [logistic] Best CV score: 0.9475
+2026-07-22 13:20:27 | INFO     | scripts.cv_metrics | ============================================================
+2026-07-22 13:20:27 | INFO     | scripts.cv_metrics | CV METRICS REPORT — LOGISTIC
+2026-07-22 13:20:27 | INFO     | scripts.cv_metrics | ============================================================
+2026-07-22 13:20:27 | INFO     | scripts.cv_metrics | Top-10 configurations:
+ param_max_iter  param_C  CV_SCORE   CV_STD  RANK
+           1000    10.00  0.947525 0.000648     1
+           1000     1.00  0.947522 0.000655     2
+           1000     0.10  0.947493 0.000687     3
+           1000     0.01  0.947360 0.000640     4
+2026-07-22 13:20:27 | INFO     | scripts.cv_metrics | 
+Best config — per-fold scores:
+  fold    score
+Fold 1 0.946609
+Fold 2 0.947846
+Fold 3 0.947241
+Fold 4 0.948551
+Fold 5 0.947379
+2026-07-22 13:20:27 | INFO     | scripts.cv_metrics | Mean: 0.9475  ±  Std: 0.0007
+2026-07-22 13:20:27 | INFO     | scripts.cv_metrics | ============================================================
+2026-07-22 13:20:27 | INFO     | scripts.cv_metrics | CV metrics saved -> C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\logs\tuning_results.csv
+2026-07-22 13:20:27 | INFO     | scripts.tune | Tuning results saved -> C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\logs\tuning_results.csv
+2026-07-22 13:20:27 | INFO     | __main__ | === STAGE: TRAINING ===
+2026-07-22 13:20:29 | INFO     | __main__ | === STAGE: EVALUATION ===
+2026-07-22 13:20:31 | INFO     | scripts.eval | Classification Metrics
+2026-07-22 13:20:31 | INFO     | scripts.eval | ------------------------------
+2026-07-22 13:20:31 | INFO     | scripts.eval | Accuracy       : 0.9498
+2026-07-22 13:20:31 | INFO     | scripts.eval | Precision      : 0.9481
+2026-07-22 13:20:31 | INFO     | scripts.eval | Recall         : 0.9498
+2026-07-22 13:20:31 | INFO     | scripts.eval | F1 Score       : 0.9477
+2026-07-22 13:20:31 | INFO     | scripts.eval | ROC-AUC (OvR)  : 0.8614
+2026-07-22 13:20:31 | INFO     | scripts.eval | Confusion Matrix
+[[116756    762    994]
+ [  2088   5845     28]
+ [  3045     13   8487]]
+2026-07-22 13:20:31 | INFO     | scripts.eval | Classification Report
+              precision    recall  f1-score   support
+
+     at-risk       0.96      0.99      0.97    118512
+         fit       0.88      0.73      0.80      7961
+   unhealthy       0.89      0.74      0.81     11545
+
+    accuracy                           0.95    138018
+   macro avg       0.91      0.82      0.86    138018
+weighted avg       0.95      0.95      0.95    138018
+
+2026-07-22 13:20:31 | INFO     | scripts.utils | Recorded logistic | metrics={'Accuracy': 0.9497891579359214, 'Precision': 0.9480966171174843, 'Recall': 0.9497891579359214, 'F1 Score': 0.9477471733582771, 'ROC-AUC (OvR)': 0.8614052490513181} | params={'C': 10.0, 'class_weight': None, 'dual': False, 'fit_intercept': True, 'intercept_scaling': 1, 'l1_ratio': 0.0, 'max_iter': 1000, 'n_jobs': None, 'penalty': 'deprecated', 'random_state': None, 'solver': 'lbfgs', 'tol': 0.0001, 'verbose': 0, 'warm_start': False}
+2026-07-22 13:20:31 | INFO     | scripts.eval | --------------------------------------------------
+2026-07-22 13:20:31 | INFO     | scripts.eval | STEP 10 — CV vs Test Comparison
+2026-07-22 13:20:31 | INFO     | scripts.eval | --------------------------------------------------
+2026-07-22 13:20:31 | INFO     | scripts.eval | Metric          : F1 Score
+2026-07-22 13:20:31 | INFO     | scripts.eval | Best CV score   : 0.9475
+2026-07-22 13:20:31 | INFO     | scripts.eval | Test set score  : 0.9477
+2026-07-22 13:20:31 | INFO     | scripts.eval | Delta           : +0.0002  (+0.0%)
+2026-07-22 13:20:31 | INFO     | scripts.eval | [OK] Test performance within acceptable range (drop < 5%).
+2026-07-22 13:20:31 | INFO     | scripts.eval | --------------------------------------------------
+2026-07-22 13:20:31 | INFO     | __main__ | === STAGE: VISUALIZATION ===
+2026-07-22 13:20:45 | INFO     | scripts.visualize | Figure saved -> C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\reports\figures\histplot.png
+2026-07-22 13:20:45 | ERROR    | __main__ | Pipeline failed with an unhandled exception.
+Traceback (most recent call last):
+  File "C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\main.py", line 261, in stage_visualize
+    importances = np.asarray(model.feature_importances_).ravel()
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\scripts\model.py", line 94, in feature_importances_
+    raise AttributeError(f"'{self.algo_key}' does not expose feature_importances_.")
+AttributeError: 'logistic' does not expose feature_importances_.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\main.py", line 508, in main
+    stage_visualize(
+  File "C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\main.py", line 277, in stage_visualize
+    viz.feature_importance(feature_names, coefs)
+  File "C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\scripts\visualize.py", line 260, in feature_importance
+    pd.DataFrame({"Feature": feature_names, "Importance": importances})
+  File "C:\Users\dhruv\anaconda\envs\zen\Lib\site-packages\pandas\core\frame.py", line 782, in __init__
+    mgr = dict_to_mgr(data, index, columns, dtype=dtype, copy=copy, typ=manager)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\dhruv\anaconda\envs\zen\Lib\site-packages\pandas\core\internals\construction.py", line 503, in dict_to_mgr
+    return arrays_to_mgr(arrays, columns, index, dtype=dtype, typ=typ, consolidate=copy)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\dhruv\anaconda\envs\zen\Lib\site-packages\pandas\core\internals\construction.py", line 114, in arrays_to_mgr
+    index = _extract_index(arrays)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\dhruv\anaconda\envs\zen\Lib\site-packages\pandas\core\internals\construction.py", line 677, in _extract_index
+    raise ValueError("All arrays must be of the same length")
+ValueError: All arrays must be of the same length
+2026-07-22 15:03:06 | INFO     | __main__ | ============================================================
+2026-07-22 15:03:06 | INFO     | __main__ | PIPELINE START
+2026-07-22 15:03:06 | INFO     | __main__ | ============================================================
+2026-07-22 15:03:06 | INFO     | __main__ | Global seed set to 42.
+2026-07-22 15:03:06 | INFO     | __main__ | === STAGE: DATA LOADING ===
+2026-07-22 15:03:07 | INFO     | scripts.loader | Loaded C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\data\train.csv — shape (690088, 15)
+2026-07-22 15:03:07 | INFO     | __main__ | === STAGE: EDA ===
+2026-07-22 15:03:07 | INFO     | scripts.loader | ============================================================
+2026-07-22 15:03:07 | INFO     | scripts.loader | EDA SUMMARY
+2026-07-22 15:03:07 | INFO     | scripts.loader | ============================================================
+2026-07-22 15:03:07 | INFO     | scripts.loader | Shape      : 690088 rows × 15 columns
+2026-07-22 15:03:07 | INFO     | scripts.loader | Dtypes:
+id                           int64
+health_condition            object
+sleep_duration             float64
+heart_rate                 float64
+bmi                        float64
+calorie_expenditure        float64
+step_count                 float64
+exercise_duration          float64
+water_intake               float64
+diet_type                   object
+stress_level                object
+sleep_quality               object
+physical_activity_level     object
+smoking_alcohol             object
+gender                      object
+2026-07-22 15:03:07 | INFO     | scripts.loader | Missing values:
+                         Count  Pct (%)
+sleep_duration           75999    11.01
+heart_rate                7833     1.14
+bmi                      13898     2.01
+calorie_expenditure      52853     7.66
+step_count               13916     2.02
+exercise_duration         6901     1.00
+water_intake             43477     6.30
+diet_type                 6901     1.00
+stress_level             82811    12.00
+sleep_quality            58331     8.45
+physical_activity_level  36621     5.31
+smoking_alcohol          28582     4.14
+gender                   21373     3.10
+2026-07-22 15:03:07 | INFO     | scripts.loader | Numeric summary (mean / std / skew):
+2026-07-22 15:03:08 | INFO     | scripts.loader | 
+                 id  sleep_duration  heart_rate      bmi  calorie_expenditure  step_count  exercise_duration  water_intake
+mean    345043.5000          6.9926     75.0965  22.9849            2226.0849   8615.9531            38.7515        2.1885
+median  345043.5000          6.9900     75.1000  22.9900            2241.0000   8856.0000            39.4000        2.1700
+std     199211.3906          1.2154      8.1751   2.4818             347.5321   3929.3998            14.7422        0.5185
+min          0.0000          3.0000     50.0000  16.0000            1200.0000   1002.0000             0.0000        0.5000
+max     690087.0000         10.0000    107.7000  34.8200            3580.0000  14999.0000            99.8000        4.7200
+skew         0.0000         -0.0082      0.0004   0.0246              -0.1839     -0.1802            -0.3746        0.1100
+2026-07-22 15:03:08 | INFO     | scripts.loader | Categorical columns (7): ['health_condition', 'diet_type', 'stress_level', 'sleep_quality', 'physical_activity_level', 'smoking_alcohol', 'gender']
+2026-07-22 15:03:08 | INFO     | scripts.loader |   health_condition — 3 unique values. Top 5:
+health_condition
+at-risk      592561
+unhealthy     57724
+fit           39803
+2026-07-22 15:03:08 | INFO     | scripts.loader |   diet_type — 3 unique values. Top 5:
+diet_type
+veg         231432
+balanced    226888
+non-veg     224867
+2026-07-22 15:03:08 | INFO     | scripts.loader |   stress_level — 3 unique values. Top 5:
+stress_level
+medium    261819
+high      177750
+low       167708
+2026-07-22 15:03:08 | INFO     | scripts.loader |   sleep_quality — 3 unique values. Top 5:
+sleep_quality
+average    213948
+poor       212166
+good       205643
+2026-07-22 15:03:08 | INFO     | scripts.loader |   physical_activity_level — 3 unique values. Top 5:
+physical_activity_level
+moderate     221041
+sedentary    219784
+active       212642
+2026-07-22 15:03:08 | INFO     | scripts.loader |   smoking_alcohol — 3 unique values. Top 5:
+smoking_alcohol
+yes           223730
+no            219791
+occasional    217985
+2026-07-22 15:03:08 | INFO     | scripts.loader |   gender — 3 unique values. Top 5:
+gender
+male      237756
+female    224016
+other     206943
+2026-07-22 15:03:08 | INFO     | scripts.loader | ============================================================
+2026-07-22 15:03:26 | INFO     | scripts.visualize | Figure saved -> C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\reports\figures\histplot.png
+2026-07-22 15:03:26 | INFO     | scripts.visualize | Figure saved -> C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\reports\figures\heatmap.png
+2026-07-22 15:03:26 | INFO     | __main__ | === STAGE: SPLIT ===
+2026-07-22 15:03:27 | INFO     | __main__ | Split: X_train=(552070, 14)  X_test=(138018, 14)
+2026-07-22 15:03:27 | INFO     | __main__ | === STAGE: PREPROCESSING ===
+2026-07-22 15:03:27 | INFO     | scripts.preprocessing | Dropping 0 high-null columns (thresh=0.50): []
+2026-07-22 15:03:27 | INFO     | scripts.preprocessing | Numeric imputer fitted (strategy=mean) on 9 cols.
+2026-07-22 15:03:27 | INFO     | scripts.preprocessing | Categorical imputer fitted on 5 cols.
+2026-07-22 15:03:27 | INFO     | scripts.preprocessing | Outlier bounds fitted for 9 columns.
+2026-07-22 15:03:28 | INFO     | scripts.feature_engineering | No columns exceed skew threshold (1.00). Skew correction skipped.
+2026-07-22 15:03:28 | INFO     | scripts.preprocessing | Scaler 'standard' fitted on 19 columns.
+2026-07-22 15:03:28 | INFO     | scripts.preprocessing | Preprocessor fitted.  Output shape: (552070, 19)
+2026-07-22 15:03:28 | INFO     | __main__ | Preprocessed: X_train=(552070, 19)  X_test=(138018, 19)
+2026-07-22 15:03:28 | INFO     | __main__ | === STAGE: HYPERPARAMETER TUNING ===
+2026-07-22 15:03:28 | INFO     | scripts.tune | [logistic] Starting random search | CV=5 | Grid size=4
+2026-07-22 15:03:44 | INFO     | scripts.tune | [logistic] Best Params : {'max_iter': 1000, 'C': 10.0}
+2026-07-22 15:03:44 | INFO     | scripts.tune | [logistic] Best CV score: 0.9475
+2026-07-22 15:03:44 | INFO     | scripts.cv_metrics | ============================================================
+2026-07-22 15:03:44 | INFO     | scripts.cv_metrics | CV METRICS REPORT — LOGISTIC
+2026-07-22 15:03:44 | INFO     | scripts.cv_metrics | ============================================================
+2026-07-22 15:03:44 | INFO     | scripts.cv_metrics | Top-10 configurations:
+ param_max_iter  param_C  CV_SCORE   CV_STD  RANK
+           1000    10.00  0.947525 0.000648     1
+           1000     1.00  0.947522 0.000655     2
+           1000     0.10  0.947493 0.000687     3
+           1000     0.01  0.947360 0.000640     4
+2026-07-22 15:03:44 | INFO     | scripts.cv_metrics | 
+Best config — per-fold scores:
+  fold    score
+Fold 1 0.946609
+Fold 2 0.947846
+Fold 3 0.947241
+Fold 4 0.948551
+Fold 5 0.947379
+2026-07-22 15:03:44 | INFO     | scripts.cv_metrics | Mean: 0.9475  ±  Std: 0.0007
+2026-07-22 15:03:44 | INFO     | scripts.cv_metrics | ============================================================
+2026-07-22 15:03:44 | INFO     | scripts.cv_metrics | CV metrics saved -> C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\logs\tuning_results.csv
+2026-07-22 15:03:44 | INFO     | scripts.tune | Tuning results saved -> C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\logs\tuning_results.csv
+2026-07-22 15:03:44 | INFO     | __main__ | === STAGE: TRAINING ===
+2026-07-22 15:03:46 | INFO     | __main__ | === STAGE: EVALUATION ===
+2026-07-22 15:03:48 | INFO     | scripts.eval | Classification Metrics
+2026-07-22 15:03:48 | INFO     | scripts.eval | ------------------------------
+2026-07-22 15:03:48 | INFO     | scripts.eval | Accuracy       : 0.9498
+2026-07-22 15:03:48 | INFO     | scripts.eval | Precision      : 0.9481
+2026-07-22 15:03:48 | INFO     | scripts.eval | Recall         : 0.9498
+2026-07-22 15:03:48 | INFO     | scripts.eval | F1 Score       : 0.9477
+2026-07-22 15:03:48 | INFO     | scripts.eval | ROC-AUC (OvR)  : 0.8614
+2026-07-22 15:03:48 | INFO     | scripts.eval | Confusion Matrix
+[[116756    762    994]
+ [  2088   5845     28]
+ [  3045     13   8487]]
+2026-07-22 15:03:48 | INFO     | scripts.eval | Classification Report
+              precision    recall  f1-score   support
+
+     at-risk       0.96      0.99      0.97    118512
+         fit       0.88      0.73      0.80      7961
+   unhealthy       0.89      0.74      0.81     11545
+
+    accuracy                           0.95    138018
+   macro avg       0.91      0.82      0.86    138018
+weighted avg       0.95      0.95      0.95    138018
+
+2026-07-22 15:03:48 | INFO     | scripts.utils | Recorded logistic | metrics={'Accuracy': 0.9497891579359214, 'Precision': 0.9480966171174843, 'Recall': 0.9497891579359214, 'F1 Score': 0.9477471733582771, 'ROC-AUC (OvR)': 0.8614052490513181} | params={'C': 10.0, 'class_weight': None, 'dual': False, 'fit_intercept': True, 'intercept_scaling': 1, 'l1_ratio': 0.0, 'max_iter': 1000, 'n_jobs': None, 'penalty': 'deprecated', 'random_state': None, 'solver': 'lbfgs', 'tol': 0.0001, 'verbose': 0, 'warm_start': False}
+2026-07-22 15:03:48 | INFO     | scripts.eval | --------------------------------------------------
+2026-07-22 15:03:48 | INFO     | scripts.eval | STEP 10 — CV vs Test Comparison
+2026-07-22 15:03:48 | INFO     | scripts.eval | --------------------------------------------------
+2026-07-22 15:03:48 | INFO     | scripts.eval | Metric          : F1 Score
+2026-07-22 15:03:48 | INFO     | scripts.eval | Best CV score   : 0.9475
+2026-07-22 15:03:48 | INFO     | scripts.eval | Test set score  : 0.9477
+2026-07-22 15:03:48 | INFO     | scripts.eval | Delta           : +0.0002  (+0.0%)
+2026-07-22 15:03:48 | INFO     | scripts.eval | [OK] Test performance within acceptable range (drop < 5%).
+2026-07-22 15:03:48 | INFO     | scripts.eval | --------------------------------------------------
+2026-07-22 15:03:48 | INFO     | __main__ | === STAGE: VISUALIZATION ===
+2026-07-22 15:04:03 | INFO     | scripts.visualize | Figure saved -> C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\reports\figures\histplot.png
+2026-07-22 15:04:03 | ERROR    | __main__ | Pipeline failed with an unhandled exception.
+Traceback (most recent call last):
+  File "C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\main.py", line 261, in stage_visualize
+    importances = np.asarray(model.feature_importances_).ravel()
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\scripts\model.py", line 94, in feature_importances_
+    raise AttributeError(f"'{self.algo_key}' does not expose feature_importances_.")
+AttributeError: 'logistic' does not expose feature_importances_.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\main.py", line 508, in main
+    stage_visualize(
+  File "C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\main.py", line 277, in stage_visualize
+    viz.feature_importance(feature_names, coefs)
+  File "C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\scripts\visualize.py", line 260, in feature_importance
+    pd.DataFrame({"Feature": feature_names, "Importance": importances})
+  File "C:\Users\dhruv\anaconda\envs\zen\Lib\site-packages\pandas\core\frame.py", line 782, in __init__
+    mgr = dict_to_mgr(data, index, columns, dtype=dtype, copy=copy, typ=manager)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\dhruv\anaconda\envs\zen\Lib\site-packages\pandas\core\internals\construction.py", line 503, in dict_to_mgr
+    return arrays_to_mgr(arrays, columns, index, dtype=dtype, typ=typ, consolidate=copy)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\dhruv\anaconda\envs\zen\Lib\site-packages\pandas\core\internals\construction.py", line 114, in arrays_to_mgr
+    index = _extract_index(arrays)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\dhruv\anaconda\envs\zen\Lib\site-packages\pandas\core\internals\construction.py", line 677, in _extract_index
+    raise ValueError("All arrays must be of the same length")
+ValueError: All arrays must be of the same length
+2026-07-22 15:06:30 | INFO     | __main__ | ============================================================
+2026-07-22 15:06:30 | INFO     | __main__ | PIPELINE START
+2026-07-22 15:06:30 | INFO     | __main__ | ============================================================
+2026-07-22 15:06:30 | INFO     | __main__ | Global seed set to 42.
+2026-07-22 15:06:30 | INFO     | __main__ | === STAGE: DATA LOADING ===
+2026-07-22 15:06:30 | INFO     | scripts.loader | Loaded C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\data\train.csv — shape (690088, 15)
+2026-07-22 15:06:30 | INFO     | __main__ | === STAGE: EDA ===
+2026-07-22 15:06:30 | INFO     | scripts.loader | ============================================================
+2026-07-22 15:06:30 | INFO     | scripts.loader | EDA SUMMARY
+2026-07-22 15:06:30 | INFO     | scripts.loader | ============================================================
+2026-07-22 15:06:30 | INFO     | scripts.loader | Shape      : 690088 rows × 15 columns
+2026-07-22 15:06:30 | INFO     | scripts.loader | Dtypes:
+id                           int64
+health_condition            object
+sleep_duration             float64
+heart_rate                 float64
+bmi                        float64
+calorie_expenditure        float64
+step_count                 float64
+exercise_duration          float64
+water_intake               float64
+diet_type                   object
+stress_level                object
+sleep_quality               object
+physical_activity_level     object
+smoking_alcohol             object
+gender                      object
+2026-07-22 15:06:31 | INFO     | scripts.loader | Missing values:
+                         Count  Pct (%)
+sleep_duration           75999    11.01
+heart_rate                7833     1.14
+bmi                      13898     2.01
+calorie_expenditure      52853     7.66
+step_count               13916     2.02
+exercise_duration         6901     1.00
+water_intake             43477     6.30
+diet_type                 6901     1.00
+stress_level             82811    12.00
+sleep_quality            58331     8.45
+physical_activity_level  36621     5.31
+smoking_alcohol          28582     4.14
+gender                   21373     3.10
+2026-07-22 15:06:31 | INFO     | scripts.loader | Numeric summary (mean / std / skew):
+2026-07-22 15:06:31 | INFO     | scripts.loader | 
+                 id  sleep_duration  heart_rate      bmi  calorie_expenditure  step_count  exercise_duration  water_intake
+mean    345043.5000          6.9926     75.0965  22.9849            2226.0849   8615.9531            38.7515        2.1885
+median  345043.5000          6.9900     75.1000  22.9900            2241.0000   8856.0000            39.4000        2.1700
+std     199211.3906          1.2154      8.1751   2.4818             347.5321   3929.3998            14.7422        0.5185
+min          0.0000          3.0000     50.0000  16.0000            1200.0000   1002.0000             0.0000        0.5000
+max     690087.0000         10.0000    107.7000  34.8200            3580.0000  14999.0000            99.8000        4.7200
+skew         0.0000         -0.0082      0.0004   0.0246              -0.1839     -0.1802            -0.3746        0.1100
+2026-07-22 15:06:31 | INFO     | scripts.loader | Categorical columns (7): ['health_condition', 'diet_type', 'stress_level', 'sleep_quality', 'physical_activity_level', 'smoking_alcohol', 'gender']
+2026-07-22 15:06:31 | INFO     | scripts.loader |   health_condition — 3 unique values. Top 5:
+health_condition
+at-risk      592561
+unhealthy     57724
+fit           39803
+2026-07-22 15:06:31 | INFO     | scripts.loader |   diet_type — 3 unique values. Top 5:
+diet_type
+veg         231432
+balanced    226888
+non-veg     224867
+2026-07-22 15:06:31 | INFO     | scripts.loader |   stress_level — 3 unique values. Top 5:
+stress_level
+medium    261819
+high      177750
+low       167708
+2026-07-22 15:06:31 | INFO     | scripts.loader |   sleep_quality — 3 unique values. Top 5:
+sleep_quality
+average    213948
+poor       212166
+good       205643
+2026-07-22 15:06:31 | INFO     | scripts.loader |   physical_activity_level — 3 unique values. Top 5:
+physical_activity_level
+moderate     221041
+sedentary    219784
+active       212642
+2026-07-22 15:06:31 | INFO     | scripts.loader |   smoking_alcohol — 3 unique values. Top 5:
+smoking_alcohol
+yes           223730
+no            219791
+occasional    217985
+2026-07-22 15:06:31 | INFO     | scripts.loader |   gender — 3 unique values. Top 5:
+gender
+male      237756
+female    224016
+other     206943
+2026-07-22 15:06:31 | INFO     | scripts.loader | ============================================================
+2026-07-22 15:06:43 | INFO     | scripts.visualize | Figure saved -> C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\reports\figures\histplot.png
+2026-07-22 15:06:44 | INFO     | scripts.visualize | Figure saved -> C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\reports\figures\heatmap.png
+2026-07-22 15:06:44 | INFO     | __main__ | === STAGE: SPLIT ===
+2026-07-22 15:06:45 | INFO     | __main__ | Split: X_train=(552070, 14)  X_test=(138018, 14)
+2026-07-22 15:06:45 | INFO     | __main__ | === STAGE: PREPROCESSING ===
+2026-07-22 15:06:45 | INFO     | scripts.preprocessing | Dropping 0 high-null columns (thresh=0.50): []
+2026-07-22 15:06:45 | INFO     | scripts.preprocessing | Numeric imputer fitted (strategy=mean) on 9 cols.
+2026-07-22 15:06:45 | INFO     | scripts.preprocessing | Categorical imputer fitted on 5 cols.
+2026-07-22 15:06:46 | INFO     | scripts.preprocessing | Outlier bounds fitted for 9 columns.
+2026-07-22 15:06:46 | INFO     | scripts.feature_engineering | No columns exceed skew threshold (1.00). Skew correction skipped.
+2026-07-22 15:06:47 | INFO     | scripts.preprocessing | Scaler 'standard' fitted on 19 columns.
+2026-07-22 15:06:47 | INFO     | scripts.preprocessing | Preprocessor fitted.  Output shape: (552070, 19)
+2026-07-22 15:06:47 | INFO     | __main__ | Preprocessed: X_train=(552070, 19)  X_test=(138018, 19)
+2026-07-22 15:06:47 | INFO     | __main__ | === STAGE: HYPERPARAMETER TUNING ===
+2026-07-22 15:06:47 | INFO     | scripts.tune | [logistic] Starting random search | CV=5 | Grid size=4
+2026-07-22 15:07:05 | INFO     | __main__ | ============================================================
+2026-07-22 15:07:05 | INFO     | __main__ | PIPELINE START
+2026-07-22 15:07:05 | INFO     | __main__ | ============================================================
+2026-07-22 15:07:05 | INFO     | __main__ | Global seed set to 42.
+2026-07-22 15:07:05 | INFO     | __main__ | === STAGE: DATA LOADING ===
+2026-07-22 15:07:07 | INFO     | scripts.loader | Loaded C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\data\train.csv — shape (690088, 15)
+2026-07-22 15:07:07 | INFO     | __main__ | === STAGE: EDA ===
+2026-07-22 15:07:07 | INFO     | scripts.loader | ============================================================
+2026-07-22 15:07:07 | INFO     | scripts.loader | EDA SUMMARY
+2026-07-22 15:07:07 | INFO     | scripts.loader | ============================================================
+2026-07-22 15:07:07 | INFO     | scripts.loader | Shape      : 690088 rows × 15 columns
+2026-07-22 15:07:07 | INFO     | scripts.loader | Dtypes:
+id                           int64
+health_condition            object
+sleep_duration             float64
+heart_rate                 float64
+bmi                        float64
+calorie_expenditure        float64
+step_count                 float64
+exercise_duration          float64
+water_intake               float64
+diet_type                   object
+stress_level                object
+sleep_quality               object
+physical_activity_level     object
+smoking_alcohol             object
+gender                      object
+2026-07-22 15:07:07 | INFO     | scripts.loader | Missing values:
+                         Count  Pct (%)
+sleep_duration           75999    11.01
+heart_rate                7833     1.14
+bmi                      13898     2.01
+calorie_expenditure      52853     7.66
+step_count               13916     2.02
+exercise_duration         6901     1.00
+water_intake             43477     6.30
+diet_type                 6901     1.00
+stress_level             82811    12.00
+sleep_quality            58331     8.45
+physical_activity_level  36621     5.31
+smoking_alcohol          28582     4.14
+gender                   21373     3.10
+2026-07-22 15:07:07 | INFO     | scripts.loader | Numeric summary (mean / std / skew):
+2026-07-22 15:07:07 | INFO     | scripts.loader | 
+                 id  sleep_duration  heart_rate      bmi  calorie_expenditure  step_count  exercise_duration  water_intake
+mean    345043.5000          6.9926     75.0965  22.9849            2226.0849   8615.9531            38.7515        2.1885
+median  345043.5000          6.9900     75.1000  22.9900            2241.0000   8856.0000            39.4000        2.1700
+std     199211.3906          1.2154      8.1751   2.4818             347.5321   3929.3998            14.7422        0.5185
+min          0.0000          3.0000     50.0000  16.0000            1200.0000   1002.0000             0.0000        0.5000
+max     690087.0000         10.0000    107.7000  34.8200            3580.0000  14999.0000            99.8000        4.7200
+skew         0.0000         -0.0082      0.0004   0.0246              -0.1839     -0.1802            -0.3746        0.1100
+2026-07-22 15:07:07 | INFO     | scripts.tune | [logistic] Best Params : {'max_iter': 1000, 'C': 10.0}
+2026-07-22 15:07:07 | INFO     | scripts.tune | [logistic] Best CV score: 0.9475
+2026-07-22 15:07:07 | INFO     | scripts.loader | Categorical columns (7): ['health_condition', 'diet_type', 'stress_level', 'sleep_quality', 'physical_activity_level', 'smoking_alcohol', 'gender']
+2026-07-22 15:07:07 | INFO     | scripts.cv_metrics | ============================================================
+2026-07-22 15:07:07 | INFO     | scripts.cv_metrics | CV METRICS REPORT — LOGISTIC
+2026-07-22 15:07:07 | INFO     | scripts.cv_metrics | ============================================================
+2026-07-22 15:07:07 | INFO     | scripts.cv_metrics | Top-10 configurations:
+ param_max_iter  param_C  CV_SCORE   CV_STD  RANK
+           1000    10.00  0.947525 0.000648     1
+           1000     1.00  0.947522 0.000655     2
+           1000     0.10  0.947493 0.000687     3
+           1000     0.01  0.947360 0.000640     4
+2026-07-22 15:07:07 | INFO     | scripts.cv_metrics | 
+Best config — per-fold scores:
+  fold    score
+Fold 1 0.946609
+Fold 2 0.947846
+Fold 3 0.947241
+Fold 4 0.948551
+Fold 5 0.947379
+2026-07-22 15:07:07 | INFO     | scripts.cv_metrics | Mean: 0.9475  ±  Std: 0.0007
+2026-07-22 15:07:07 | INFO     | scripts.cv_metrics | ============================================================
+2026-07-22 15:07:07 | INFO     | scripts.cv_metrics | CV metrics saved -> C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\logs\tuning_results.csv
+2026-07-22 15:07:07 | INFO     | scripts.tune | Tuning results saved -> C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\logs\tuning_results.csv
+2026-07-22 15:07:07 | INFO     | __main__ | === STAGE: TRAINING ===
+2026-07-22 15:07:07 | INFO     | scripts.loader |   health_condition — 3 unique values. Top 5:
+health_condition
+at-risk      592561
+unhealthy     57724
+fit           39803
+2026-07-22 15:07:07 | INFO     | scripts.loader |   diet_type — 3 unique values. Top 5:
+diet_type
+veg         231432
+balanced    226888
+non-veg     224867
+2026-07-22 15:07:07 | INFO     | scripts.loader |   stress_level — 3 unique values. Top 5:
+stress_level
+medium    261819
+high      177750
+low       167708
+2026-07-22 15:07:08 | INFO     | scripts.loader |   sleep_quality — 3 unique values. Top 5:
+sleep_quality
+average    213948
+poor       212166
+good       205643
+2026-07-22 15:07:08 | INFO     | scripts.loader |   physical_activity_level — 3 unique values. Top 5:
+physical_activity_level
+moderate     221041
+sedentary    219784
+active       212642
+2026-07-22 15:07:08 | INFO     | scripts.loader |   smoking_alcohol — 3 unique values. Top 5:
+smoking_alcohol
+yes           223730
+no            219791
+occasional    217985
+2026-07-22 15:07:08 | INFO     | scripts.loader |   gender — 3 unique values. Top 5:
+gender
+male      237756
+female    224016
+other     206943
+2026-07-22 15:07:08 | INFO     | scripts.loader | ============================================================
+2026-07-22 15:07:11 | INFO     | __main__ | === STAGE: EVALUATION ===
+2026-07-22 15:07:14 | INFO     | scripts.eval | Classification Metrics
+2026-07-22 15:07:14 | INFO     | scripts.eval | ------------------------------
+2026-07-22 15:07:14 | INFO     | scripts.eval | Accuracy       : 0.9498
+2026-07-22 15:07:14 | INFO     | scripts.eval | Precision      : 0.9481
+2026-07-22 15:07:14 | INFO     | scripts.eval | Recall         : 0.9498
+2026-07-22 15:07:14 | INFO     | scripts.eval | F1 Score       : 0.9477
+2026-07-22 15:07:14 | INFO     | scripts.eval | ROC-AUC (OvR)  : 0.8614
+2026-07-22 15:07:14 | INFO     | scripts.eval | Confusion Matrix
+[[116756    762    994]
+ [  2088   5845     28]
+ [  3045     13   8487]]
+2026-07-22 15:07:14 | INFO     | scripts.eval | Classification Report
+              precision    recall  f1-score   support
+
+     at-risk       0.96      0.99      0.97    118512
+         fit       0.88      0.73      0.80      7961
+   unhealthy       0.89      0.74      0.81     11545
+
+    accuracy                           0.95    138018
+   macro avg       0.91      0.82      0.86    138018
+weighted avg       0.95      0.95      0.95    138018
+
+2026-07-22 15:07:14 | INFO     | scripts.utils | Recorded logistic | metrics={'Accuracy': 0.9497891579359214, 'Precision': 0.9480966171174843, 'Recall': 0.9497891579359214, 'F1 Score': 0.9477471733582771, 'ROC-AUC (OvR)': 0.8614052490513181} | params={'C': 10.0, 'class_weight': None, 'dual': False, 'fit_intercept': True, 'intercept_scaling': 1, 'l1_ratio': 0.0, 'max_iter': 1000, 'n_jobs': None, 'penalty': 'deprecated', 'random_state': None, 'solver': 'lbfgs', 'tol': 0.0001, 'verbose': 0, 'warm_start': False}
+2026-07-22 15:07:14 | INFO     | scripts.eval | --------------------------------------------------
+2026-07-22 15:07:14 | INFO     | scripts.eval | STEP 10 — CV vs Test Comparison
+2026-07-22 15:07:14 | INFO     | scripts.eval | --------------------------------------------------
+2026-07-22 15:07:14 | INFO     | scripts.eval | Metric          : F1 Score
+2026-07-22 15:07:14 | INFO     | scripts.eval | Best CV score   : 0.9475
+2026-07-22 15:07:14 | INFO     | scripts.eval | Test set score  : 0.9477
+2026-07-22 15:07:14 | INFO     | scripts.eval | Delta           : +0.0002  (+0.0%)
+2026-07-22 15:07:14 | INFO     | scripts.eval | [OK] Test performance within acceptable range (drop < 5%).
+2026-07-22 15:07:14 | INFO     | scripts.eval | --------------------------------------------------
+2026-07-22 15:07:14 | INFO     | __main__ | === STAGE: VISUALIZATION ===
+2026-07-22 15:07:19 | INFO     | scripts.visualize | Figure saved -> C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\reports\figures\histplot.png
+2026-07-22 15:07:20 | INFO     | scripts.visualize | Figure saved -> C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\reports\figures\heatmap.png
+2026-07-22 15:07:20 | INFO     | __main__ | === STAGE: SPLIT ===
+2026-07-22 15:07:21 | INFO     | __main__ | Split: X_train=(552070, 14)  X_test=(138018, 14)
+2026-07-22 15:07:21 | INFO     | __main__ | === STAGE: PREPROCESSING ===
+2026-07-22 15:07:21 | INFO     | scripts.preprocessing | Dropping 0 high-null columns (thresh=0.50): []
+2026-07-22 15:07:21 | INFO     | scripts.preprocessing | Numeric imputer fitted (strategy=mean) on 9 cols.
+2026-07-22 15:07:21 | INFO     | scripts.preprocessing | Categorical imputer fitted on 5 cols.
+2026-07-22 15:07:22 | INFO     | scripts.preprocessing | Outlier bounds fitted for 9 columns.
+2026-07-22 15:07:22 | INFO     | scripts.feature_engineering | No columns exceed skew threshold (1.00). Skew correction skipped.
+2026-07-22 15:07:22 | INFO     | scripts.visualize | Figure saved -> C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\reports\figures\histplot.png
+2026-07-22 15:07:22 | ERROR    | __main__ | Pipeline failed with an unhandled exception.
+Traceback (most recent call last):
+  File "C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\main.py", line 261, in stage_visualize
+    importances = np.asarray(model.feature_importances_)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\scripts\model.py", line 94, in feature_importances_
+    raise AttributeError(f"'{self.algo_key}' does not expose feature_importances_.")
+AttributeError: 'logistic' does not expose feature_importances_.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\main.py", line 508, in main
+    cv_score=best_cv_score,
+  File "C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\main.py", line 277, in stage_visualize
+    else:
+  File "C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\scripts\visualize.py", line 260, in feature_importance
+    feature_names = feature_names + [f"f{i}" for i in range(len(feature_names), len(importances))]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\dhruv\anaconda\Lib\site-packages\pandas\core\frame.py", line 778, in __init__
+    mgr = dict_to_mgr(data, index, columns, dtype=dtype, copy=copy, typ=manager)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\dhruv\anaconda\Lib\site-packages\pandas\core\internals\construction.py", line 503, in dict_to_mgr
+    return arrays_to_mgr(arrays, columns, index, dtype=dtype, typ=typ, consolidate=copy)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\dhruv\anaconda\Lib\site-packages\pandas\core\internals\construction.py", line 114, in arrays_to_mgr
+    index = _extract_index(arrays)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\dhruv\anaconda\Lib\site-packages\pandas\core\internals\construction.py", line 677, in _extract_index
+    raise ValueError("All arrays must be of the same length")
+ValueError: All arrays must be of the same length
+2026-07-22 15:07:23 | INFO     | scripts.preprocessing | Scaler 'standard' fitted on 19 columns.
+2026-07-22 15:07:23 | INFO     | scripts.preprocessing | Preprocessor fitted.  Output shape: (552070, 19)
+2026-07-22 15:07:24 | INFO     | __main__ | Preprocessed: X_train=(552070, 19)  X_test=(138018, 19)
+2026-07-22 15:07:24 | INFO     | __main__ | === STAGE: HYPERPARAMETER TUNING ===
+2026-07-22 15:07:24 | INFO     | scripts.tune | [logistic] Starting random search | CV=5 | Grid size=4
+2026-07-22 15:07:41 | INFO     | scripts.tune | [logistic] Best Params : {'max_iter': 1000, 'C': 10.0}
+2026-07-22 15:07:41 | INFO     | scripts.tune | [logistic] Best CV score: 0.9475
+2026-07-22 15:07:41 | INFO     | scripts.cv_metrics | ============================================================
+2026-07-22 15:07:41 | INFO     | scripts.cv_metrics | CV METRICS REPORT — LOGISTIC
+2026-07-22 15:07:41 | INFO     | scripts.cv_metrics | ============================================================
+2026-07-22 15:07:41 | INFO     | scripts.cv_metrics | Top-10 configurations:
+ param_max_iter  param_C  CV_SCORE   CV_STD  RANK
+           1000    10.00  0.947525 0.000648     1
+           1000     1.00  0.947522 0.000655     2
+           1000     0.10  0.947493 0.000687     3
+           1000     0.01  0.947360 0.000640     4
+2026-07-22 15:07:41 | INFO     | scripts.cv_metrics | 
+Best config — per-fold scores:
+  fold    score
+Fold 1 0.946609
+Fold 2 0.947846
+Fold 3 0.947241
+Fold 4 0.948551
+Fold 5 0.947379
+2026-07-22 15:07:41 | INFO     | scripts.cv_metrics | Mean: 0.9475  ±  Std: 0.0007
+2026-07-22 15:07:41 | INFO     | scripts.cv_metrics | ============================================================
+2026-07-22 15:07:41 | INFO     | scripts.cv_metrics | CV metrics saved -> C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\logs\tuning_results.csv
+2026-07-22 15:07:41 | INFO     | scripts.tune | Tuning results saved -> C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\logs\tuning_results.csv
+2026-07-22 15:07:41 | INFO     | __main__ | === STAGE: TRAINING ===
+2026-07-22 15:07:44 | INFO     | __main__ | === STAGE: EVALUATION ===
+2026-07-22 15:07:47 | INFO     | scripts.eval | Classification Metrics
+2026-07-22 15:07:47 | INFO     | scripts.eval | ------------------------------
+2026-07-22 15:07:47 | INFO     | scripts.eval | Accuracy       : 0.9498
+2026-07-22 15:07:47 | INFO     | scripts.eval | Precision      : 0.9481
+2026-07-22 15:07:47 | INFO     | scripts.eval | Recall         : 0.9498
+2026-07-22 15:07:47 | INFO     | scripts.eval | F1 Score       : 0.9477
+2026-07-22 15:07:47 | INFO     | scripts.eval | ROC-AUC (OvR)  : 0.8614
+2026-07-22 15:07:47 | INFO     | scripts.eval | Confusion Matrix
+[[116756    762    994]
+ [  2088   5845     28]
+ [  3045     13   8487]]
+2026-07-22 15:07:47 | INFO     | scripts.eval | Classification Report
+              precision    recall  f1-score   support
+
+     at-risk       0.96      0.99      0.97    118512
+         fit       0.88      0.73      0.80      7961
+   unhealthy       0.89      0.74      0.81     11545
+
+    accuracy                           0.95    138018
+   macro avg       0.91      0.82      0.86    138018
+weighted avg       0.95      0.95      0.95    138018
+
+2026-07-22 15:07:47 | INFO     | scripts.utils | Recorded logistic | metrics={'Accuracy': 0.9497891579359214, 'Precision': 0.9480966171174843, 'Recall': 0.9497891579359214, 'F1 Score': 0.9477471733582771, 'ROC-AUC (OvR)': 0.8614052490513181} | params={'C': 10.0, 'class_weight': None, 'dual': False, 'fit_intercept': True, 'intercept_scaling': 1, 'l1_ratio': 0.0, 'max_iter': 1000, 'n_jobs': None, 'penalty': 'deprecated', 'random_state': None, 'solver': 'lbfgs', 'tol': 0.0001, 'verbose': 0, 'warm_start': False}
+2026-07-22 15:07:47 | INFO     | scripts.eval | --------------------------------------------------
+2026-07-22 15:07:47 | INFO     | scripts.eval | STEP 10 — CV vs Test Comparison
+2026-07-22 15:07:47 | INFO     | scripts.eval | --------------------------------------------------
+2026-07-22 15:07:47 | INFO     | scripts.eval | Metric          : F1 Score
+2026-07-22 15:07:47 | INFO     | scripts.eval | Best CV score   : 0.9475
+2026-07-22 15:07:47 | INFO     | scripts.eval | Test set score  : 0.9477
+2026-07-22 15:07:47 | INFO     | scripts.eval | Delta           : +0.0002  (+0.0%)
+2026-07-22 15:07:47 | INFO     | scripts.eval | [OK] Test performance within acceptable range (drop < 5%).
+2026-07-22 15:07:47 | INFO     | scripts.eval | --------------------------------------------------
+2026-07-22 15:07:47 | INFO     | __main__ | === STAGE: VISUALIZATION ===
+2026-07-22 15:07:55 | INFO     | scripts.visualize | Figure saved -> C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\reports\figures\histplot.png
+2026-07-22 15:07:55 | INFO     | scripts.visualize | Figure saved -> C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\reports\figures\feature_importance.png
+2026-07-22 15:07:56 | INFO     | scripts.visualize | Figure saved -> C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\reports\figures\confusion_matrix.png
+2026-07-22 15:07:57 | INFO     | scripts.visualize | Figure saved -> C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\reports\figures\heatmap.png
+2026-07-22 15:07:57 | INFO     | __main__ | ROC-AUC plot requires predict_proba scores on the test set. Pass X_test_proc via the metrics dict or extend stage_visualize.
+2026-07-22 15:07:57 | INFO     | scripts.utils | Model saved -> C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\models\model.pkl
+2026-07-22 15:07:57 | INFO     | scripts.utils | Preprocessor saved -> C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\models\preprocessor.pkl
+2026-07-22 15:07:57 | INFO     | scripts.utils | Run summary saved -> C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\outputs\last_run.json
+2026-07-22 15:07:57 | INFO     | __main__ | === STAGE: REPORT GENERATION ===
+2026-07-22 15:07:57 | INFO     | __main__ | Run report saved -> C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\reports\run_report.md
+2026-07-22 15:07:57 | INFO     | __main__ | === STAGE: KAGGLE SUBMISSION GENERATION ===
+2026-07-22 15:07:57 | INFO     | __main__ | Loaded raw test data from C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\data\test.csv — shape (295753, 14)
+2026-07-22 15:07:58 | INFO     | __main__ | Preprocessed test features — shape (295753, 19)
+2026-07-22 15:07:58 | INFO     | __main__ | Kaggle submission file saved successfully -> C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\outputs\submission.csv (295753 rows)
+2026-07-22 15:07:58 | INFO     | __main__ | ============================================================
+2026-07-22 15:07:58 | INFO     | __main__ | PIPELINE COMPLETE — 51.6 seconds
+2026-07-22 15:07:58 | INFO     | __main__ | ============================================================
+2026-07-22 15:41:44 | INFO     | __main__ | ============================================================
+2026-07-22 15:41:44 | INFO     | __main__ | PIPELINE START
+2026-07-22 15:41:44 | INFO     | __main__ | ============================================================
+2026-07-22 15:41:44 | INFO     | __main__ | Global seed set to 42.
+2026-07-22 15:41:44 | INFO     | __main__ | === STAGE: DATA LOADING ===
+2026-07-22 15:41:45 | INFO     | scripts.loader | Loaded C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\data\train.csv — shape (690088, 15)
+2026-07-22 15:41:45 | INFO     | __main__ | === STAGE: EDA ===
+2026-07-22 15:41:45 | INFO     | scripts.loader | ============================================================
+2026-07-22 15:41:45 | INFO     | scripts.loader | EDA SUMMARY
+2026-07-22 15:41:45 | INFO     | scripts.loader | ============================================================
+2026-07-22 15:41:45 | INFO     | scripts.loader | Shape      : 690088 rows × 15 columns
+2026-07-22 15:41:45 | INFO     | scripts.loader | Dtypes:
+id                           int64
+health_condition            object
+sleep_duration             float64
+heart_rate                 float64
+bmi                        float64
+calorie_expenditure        float64
+step_count                 float64
+exercise_duration          float64
+water_intake               float64
+diet_type                   object
+stress_level                object
+sleep_quality               object
+physical_activity_level     object
+smoking_alcohol             object
+gender                      object
+2026-07-22 15:41:45 | INFO     | scripts.loader | Missing values:
+                         Count  Pct (%)
+sleep_duration           75999    11.01
+heart_rate                7833     1.14
+bmi                      13898     2.01
+calorie_expenditure      52853     7.66
+step_count               13916     2.02
+exercise_duration         6901     1.00
+water_intake             43477     6.30
+diet_type                 6901     1.00
+stress_level             82811    12.00
+sleep_quality            58331     8.45
+physical_activity_level  36621     5.31
+smoking_alcohol          28582     4.14
+gender                   21373     3.10
+2026-07-22 15:41:45 | INFO     | scripts.loader | Numeric summary (mean / std / skew):
+2026-07-22 15:41:45 | INFO     | scripts.loader | 
+                 id  sleep_duration  heart_rate      bmi  calorie_expenditure  step_count  exercise_duration  water_intake
+mean    345043.5000          6.9926     75.0965  22.9849            2226.0849   8615.9531            38.7515        2.1885
+median  345043.5000          6.9900     75.1000  22.9900            2241.0000   8856.0000            39.4000        2.1700
+std     199211.3906          1.2154      8.1751   2.4818             347.5321   3929.3998            14.7422        0.5185
+min          0.0000          3.0000     50.0000  16.0000            1200.0000   1002.0000             0.0000        0.5000
+max     690087.0000         10.0000    107.7000  34.8200            3580.0000  14999.0000            99.8000        4.7200
+skew         0.0000         -0.0082      0.0004   0.0246              -0.1839     -0.1802            -0.3746        0.1100
+2026-07-22 15:41:45 | INFO     | scripts.loader | Categorical columns (7): ['health_condition', 'diet_type', 'stress_level', 'sleep_quality', 'physical_activity_level', 'smoking_alcohol', 'gender']
+2026-07-22 15:41:45 | INFO     | scripts.loader |   health_condition — 3 unique values. Top 5:
+health_condition
+at-risk      592561
+unhealthy     57724
+fit           39803
+2026-07-22 15:41:45 | INFO     | scripts.loader |   diet_type — 3 unique values. Top 5:
+diet_type
+veg         231432
+balanced    226888
+non-veg     224867
+2026-07-22 15:41:45 | INFO     | scripts.loader |   stress_level — 3 unique values. Top 5:
+stress_level
+medium    261819
+high      177750
+low       167708
+2026-07-22 15:41:45 | INFO     | scripts.loader |   sleep_quality — 3 unique values. Top 5:
+sleep_quality
+average    213948
+poor       212166
+good       205643
+2026-07-22 15:41:45 | INFO     | scripts.loader |   physical_activity_level — 3 unique values. Top 5:
+physical_activity_level
+moderate     221041
+sedentary    219784
+active       212642
+2026-07-22 15:41:45 | INFO     | scripts.loader |   smoking_alcohol — 3 unique values. Top 5:
+smoking_alcohol
+yes           223730
+no            219791
+occasional    217985
+2026-07-22 15:41:45 | INFO     | scripts.loader |   gender — 3 unique values. Top 5:
+gender
+male      237756
+female    224016
+other     206943
+2026-07-22 15:41:45 | INFO     | scripts.loader | ============================================================
+2026-07-22 15:42:07 | INFO     | scripts.visualize | Figure saved -> C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\reports\figures\histplot.png
+2026-07-22 15:42:07 | INFO     | scripts.visualize | Figure saved -> C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\reports\figures\heatmap.png
+2026-07-22 15:42:07 | INFO     | __main__ | === STAGE: SPLIT ===
+2026-07-22 15:42:08 | INFO     | __main__ | Split: X_train=(552070, 14)  X_test=(138018, 14)
+2026-07-22 15:42:08 | INFO     | __main__ | === STAGE: PREPROCESSING ===
+2026-07-22 15:42:08 | INFO     | scripts.preprocessing | Dropping 0 high-null columns (thresh=0.50): []
+2026-07-22 15:42:09 | INFO     | scripts.preprocessing | Numeric imputer fitted (strategy=mean) on 9 cols.
+2026-07-22 15:42:09 | INFO     | scripts.preprocessing | Categorical imputer fitted on 5 cols.
+2026-07-22 15:42:09 | INFO     | scripts.preprocessing | Outlier bounds fitted for 9 columns.
+2026-07-22 15:42:10 | INFO     | scripts.feature_engineering | No columns exceed skew threshold (1.00). Skew correction skipped.
+2026-07-22 15:42:11 | INFO     | scripts.preprocessing | Scaler 'standard' fitted on 19 columns.
+2026-07-22 15:42:11 | INFO     | scripts.preprocessing | Preprocessor fitted.  Output shape: (552070, 19)
+2026-07-22 15:42:11 | INFO     | __main__ | Preprocessed: X_train=(552070, 19)  X_test=(138018, 19)
+2026-07-22 15:42:11 | INFO     | __main__ | === STAGE: HYPERPARAMETER TUNING ===
+2026-07-22 15:42:11 | INFO     | scripts.tune | [logistic] Starting random search | CV=5 | Grid size=4
+2026-07-22 15:42:30 | INFO     | scripts.tune | [logistic] Best Params : {'max_iter': 1000, 'C': 10.0}
+2026-07-22 15:42:30 | INFO     | scripts.tune | [logistic] Best CV score: 0.9475
+2026-07-22 15:42:30 | INFO     | scripts.cv_metrics | ============================================================
+2026-07-22 15:42:30 | INFO     | scripts.cv_metrics | CV METRICS REPORT — LOGISTIC
+2026-07-22 15:42:30 | INFO     | scripts.cv_metrics | ============================================================
+2026-07-22 15:42:30 | INFO     | scripts.cv_metrics | Top-10 configurations:
+ param_max_iter  param_C  CV_SCORE   CV_STD  RANK
+           1000    10.00  0.947525 0.000648     1
+           1000     1.00  0.947522 0.000655     2
+           1000     0.10  0.947493 0.000687     3
+           1000     0.01  0.947360 0.000640     4
+2026-07-22 15:42:30 | INFO     | scripts.cv_metrics | 
+Best config — per-fold scores:
+  fold    score
+Fold 1 0.946609
+Fold 2 0.947846
+Fold 3 0.947241
+Fold 4 0.948551
+Fold 5 0.947379
+2026-07-22 15:42:30 | INFO     | scripts.cv_metrics | Mean: 0.9475  ±  Std: 0.0007
+2026-07-22 15:42:30 | INFO     | scripts.cv_metrics | ============================================================
+2026-07-22 15:42:30 | INFO     | scripts.cv_metrics | CV metrics saved -> C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\logs\tuning_results.csv
+2026-07-22 15:42:30 | INFO     | scripts.tune | Tuning results saved -> C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\logs\tuning_results.csv
+2026-07-22 15:42:30 | INFO     | __main__ | === STAGE: TRAINING ===
+2026-07-22 15:42:33 | INFO     | __main__ | === STAGE: EVALUATION ===
+2026-07-22 15:42:36 | INFO     | scripts.eval | Classification Metrics
+2026-07-22 15:42:36 | INFO     | scripts.eval | ------------------------------
+2026-07-22 15:42:36 | INFO     | scripts.eval | Accuracy       : 0.9498
+2026-07-22 15:42:36 | INFO     | scripts.eval | Precision      : 0.9481
+2026-07-22 15:42:36 | INFO     | scripts.eval | Recall         : 0.9498
+2026-07-22 15:42:36 | INFO     | scripts.eval | F1 Score       : 0.9477
+2026-07-22 15:42:36 | INFO     | scripts.eval | ROC-AUC (OvR)  : 0.8614
+2026-07-22 15:42:36 | INFO     | scripts.eval | Confusion Matrix
+[[116756    762    994]
+ [  2088   5845     28]
+ [  3045     13   8487]]
+2026-07-22 15:42:36 | INFO     | scripts.eval | Classification Report
+              precision    recall  f1-score   support
+
+     at-risk       0.96      0.99      0.97    118512
+         fit       0.88      0.73      0.80      7961
+   unhealthy       0.89      0.74      0.81     11545
+
+    accuracy                           0.95    138018
+   macro avg       0.91      0.82      0.86    138018
+weighted avg       0.95      0.95      0.95    138018
+
+2026-07-22 15:42:36 | INFO     | scripts.utils | Recorded logistic | metrics={'Accuracy': 0.9497891579359214, 'Precision': 0.9480966171174843, 'Recall': 0.9497891579359214, 'F1 Score': 0.9477471733582771, 'ROC-AUC (OvR)': 0.8614052490513181} | params={'C': 10.0, 'class_weight': None, 'dual': False, 'fit_intercept': True, 'intercept_scaling': 1, 'l1_ratio': 0.0, 'max_iter': 1000, 'n_jobs': None, 'penalty': 'deprecated', 'random_state': None, 'solver': 'lbfgs', 'tol': 0.0001, 'verbose': 0, 'warm_start': False}
+2026-07-22 15:42:36 | INFO     | scripts.eval | --------------------------------------------------
+2026-07-22 15:42:36 | INFO     | scripts.eval | STEP 10 — CV vs Test Comparison
+2026-07-22 15:42:36 | INFO     | scripts.eval | --------------------------------------------------
+2026-07-22 15:42:36 | INFO     | scripts.eval | Metric          : F1 Score
+2026-07-22 15:42:36 | INFO     | scripts.eval | Best CV score   : 0.9475
+2026-07-22 15:42:36 | INFO     | scripts.eval | Test set score  : 0.9477
+2026-07-22 15:42:36 | INFO     | scripts.eval | Delta           : +0.0002  (+0.0%)
+2026-07-22 15:42:36 | INFO     | scripts.eval | [OK] Test performance within acceptable range (drop < 5%).
+2026-07-22 15:42:36 | INFO     | scripts.eval | --------------------------------------------------
+2026-07-22 15:42:36 | INFO     | __main__ | === STAGE: VISUALIZATION ===
+2026-07-22 15:43:02 | INFO     | scripts.visualize | Figure saved -> C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\reports\figures\histplot.png
+2026-07-22 15:43:03 | INFO     | scripts.visualize | Figure saved -> C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\reports\figures\feature_importance.png
+2026-07-22 15:43:03 | INFO     | scripts.visualize | Figure saved -> C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\reports\figures\confusion_matrix.png
+2026-07-22 15:43:04 | INFO     | scripts.visualize | Figure saved -> C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\reports\figures\heatmap.png
+2026-07-22 15:43:04 | INFO     | __main__ | ROC-AUC plot requires predict_proba scores on the test set. Pass X_test_proc via the metrics dict or extend stage_visualize.
+2026-07-22 15:43:04 | INFO     | scripts.utils | Model saved -> C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\models\model.pkl
+2026-07-22 15:43:04 | INFO     | scripts.utils | Preprocessor saved -> C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\models\preprocessor.pkl
+2026-07-22 15:43:04 | INFO     | scripts.utils | Run summary saved -> C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\outputs\last_run.json
+2026-07-22 15:43:04 | INFO     | __main__ | === STAGE: REPORT GENERATION ===
+2026-07-22 15:43:04 | WARNING  | __main__ | 'tabulate' is not installed — falling back to plain-text table. Install tabulate>=0.9 for proper Markdown output.
+2026-07-22 15:43:04 | INFO     | __main__ | Run report saved -> C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\reports\run_report.md
+2026-07-22 15:43:04 | INFO     | __main__ | === STAGE: KAGGLE SUBMISSION GENERATION ===
+2026-07-22 15:43:05 | INFO     | __main__ | Loaded raw test data from C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\data\test.csv — shape (295753, 14)
+2026-07-22 15:43:05 | INFO     | __main__ | Preprocessed test features — shape (295753, 19)
+2026-07-22 15:43:05 | INFO     | __main__ | Kaggle submission file saved successfully -> C:\Users\dhruv\Dropbox\Data\polestar_analytics\ml_pipeline\outputs\submission.csv (295753 rows)
+2026-07-22 15:43:05 | INFO     | __main__ | ============================================================
+2026-07-22 15:43:05 | INFO     | __main__ | PIPELINE COMPLETE — 80.1 seconds
+2026-07-22 15:43:05 | INFO     | __main__ | ============================================================

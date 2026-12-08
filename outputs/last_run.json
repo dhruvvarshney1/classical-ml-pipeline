@@ -1,13 +1,13 @@
 {
-  "timestamp": "2026-06-01 12:35:25",
+  "timestamp": "2026-07-22 15:43:04",
   "algo": "logistic",
-  "best_cv_score": 0.7575,
+  "best_cv_score": 0.9475,
   "metrics": {
-    "Accuracy": 0.7544565842438183,
-    "Precision": 0.7556745373119101,
-    "Recall": 0.7544565842438183,
-    "F1 Score": 0.7542528168084308,
-    "ROC-AUC": 0.7546879050990228
+    "Accuracy": 0.9497891579359214,
+    "Precision": 0.9480966171174843,
+    "Recall": 0.9497891579359214,
+    "F1 Score": 0.9477471733582771,
+    "ROC-AUC (OvR)": 0.8614052490513181
   },
-  "elapsed_seconds": 11.75
+  "elapsed_seconds": 80.14
 }
